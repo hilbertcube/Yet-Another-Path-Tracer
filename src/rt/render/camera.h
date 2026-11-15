@@ -88,9 +88,7 @@ private:
         {
             std::filesystem::create_directories(output_path.parent_path());
         }
-        std::clog << "Rendering " << output_path.string() << " (" << image_width << 'x'
-                  << image_height << ", " << sample_count << " samples/pixel, max depth "
-                  << max_depth << ", " << omp_get_max_threads() << " threads)\n";
+        report_settings(lights != nullptr);
 
         ProgressBar progress(image_height);
 
@@ -121,6 +119,40 @@ private:
     void denoise_framebuffer(const hittable& world);
     void render_guides(const hittable& world, std::vector<color>& albedo,
                        std::vector<color>& normal) const;
+
+    // Prints the settings the render will actually use, after --width / --spp overrides
+    void report_settings(bool sampling_lights) const
+    {
+        const render_settings& overrides = global_render_settings();
+        auto vec = [](const vec3f& v)
+        {
+            std::ostringstream out;
+            out << '(' << v.x() << ", " << v.y() << ", " << v.z() << ')';
+            return out.str();
+        };
+        auto overridden = [](bool yes) { return yes ? "  [command line]" : ""; };
+
+        std::clog << "Rendering " << output_path.string() << '\n'
+                  << "  image size       " << image_width << 'x' << image_height << " ("
+                  << aspect_ratio << ":1)" << overridden(overrides.width > 0) << '\n'
+                  << "  samples/pixel    " << sample_count << overridden(overrides.samples > 0)
+                  << '\n'
+                  << "  max depth        " << max_depth << '\n'
+                  << "  field of view    " << field_of_view << " deg\n"
+                  << "  look from        " << vec(look_from) << '\n'
+                  << "  look at          " << vec(look_at) << '\n'
+                  << "  view up          " << vec(view_up) << '\n';
+        if (defocus_angle > 0)
+        {
+            std::clog << "  depth of field   " << defocus_angle << " deg, focus at "
+                      << focus_distance << '\n';
+        }
+        std::clog << "  background       "
+                  << (sky ? std::string("sky image") : vec(background)) << '\n'
+                  << "  light sampling   " << (sampling_lights ? "on" : "off") << '\n'
+                  << "  denoise          " << (overrides.denoise ? "on" : "off") << '\n'
+                  << "  threads          " << omp_get_max_threads() << '\n';
+    }
 
     void report_render_time(std::chrono::nanoseconds elapsed) const
     {
