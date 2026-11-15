@@ -28,8 +28,8 @@ add(model{file = "models/dragon.obj",
 
 camera{
     aspect_ratio = "4:3",
-    image_width = 1280,
-    samples_per_pixel = 1000,
+    image_width = 2560,
+    samples_per_pixel = 2000,
     max_depth = 50,
     background = {0.02, 0.02, 0.03},
     field_of_view = 38,
