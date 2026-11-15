@@ -1,6 +1,6 @@
-# Yet Another C++ Path Tracer
+# Yet Another Path Tracer
 
-A CPU path tracer in C++17 with OpenMP. Started from Peter Shirley's [*Ray Tracing in One Weekend*](https://raytracing.github.io/books/RayTracingInOneWeekend.html) series ([book 2](https://raytracing.github.io/books/RayTracingTheNextWeek.html), [book 3](https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html)) then goes well beyond it.
+A CPU-based path tracer written in C++17 with OpenMP rendering. Started from Peter Shirley's [*Ray Tracing in One Weekend*](https://raytracing.github.io/books/RayTracingInOneWeekend.html) series ([book 2](https://raytracing.github.io/books/RayTracingTheNextWeek.html), [book 3](https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html)) then goes well beyond it.
 
 ![Kitchen](images/kitchen.png)
 ![Teapot Gallery](images/material_showcase.png)
@@ -14,8 +14,12 @@ A CPU path tracer in C++17 with OpenMP. Started from Peter Shirley's [*Ray Traci
 
 ## Features
 
-- **Lighting:** direct light sampling with shadow rays, combined with material sampling by multiple importance sampling (MIS), plus Russian roulette and stratified pixel samples
-- **Materials:** diffuse, Oren-Nayar, metal, GGX conductors, brushed metal, glass (smooth, frosted, tinted, dispersive), coated plastic, iridescent, velvet, bump mapping, emissive, and participating media (smoke, mist, glowing, subsurface-like)
+- **Lua Scenes:** each scene is a script in `scenes/`, run without recompiling, with shared helpers for lights, Cornell boxes and planting in `scenes/lib/`
+- **Lighting:** direct light sampling with shadow rays, combined with material sampling by multiple importance sampling (MIS), plus Russian roulette and stratified pixel samples. Area lights, sphere lights, a distant sun, and HDR sky images
+- **Materials:** diffuse, Oren-Nayar, metal, GGX conductors, brushed metal, glass (smooth, frosted, tinted, dispersive), coated plastic, iridescent, velvet, PBR metallic-roughness maps, bump mapping, cutout masks for leaves, emissive, and participating media (smoke, mist, glowing, subsurface-like)
+- **Textures:** images, tiling, checkers and Perlin noise
+- **Geometry:** spheres, quads, boxes and triangles, moved and rotated as instances
+- **Camera:** depth of field and motion blur
 - **Models:** OBJ loading with textures, normals, smooth shading and per-part materials, with scenes of up to 700k triangles
 - **Speed:** a 4-wide SSE BVH built with the surface area heuristic, and OpenMP across all cores
 - **Denoising:** optional [Intel Open Image Denoise](https://www.openimagedenoise.org/), so a 64-sample render looks close to a 1000-sample one
@@ -33,7 +37,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-**Always build in Release.** A Debug build renders about 10 times slower. To check an existing build folder:
+**Release builds are recommended.** A Debug build renders about 10 times slower. To check an existing build folder:
 
 ```bash
 grep CMAKE_BUILD_TYPE build/CMakeCache.txt     # should say Release
@@ -123,7 +127,3 @@ The graph is drawn by Brendan Gregg's [FlameGraph](https://github.com/brendangre
 ### Textures
 
 - [Poly Haven](https://polyhaven.com/) (CC0): the Belfast Sunset (Pure Sky) sky and the Aerial Grass Rock texture in `texture/`, used by the Art Deco towers scene
-
-## Future plans
-
-- GPU rendering
