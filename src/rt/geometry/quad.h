@@ -88,23 +88,35 @@ public:
         return true;
     }
 
-    // Light sampling: pick a uniform point on the quad, convert area density to solid angle.
+    /*
+     * Light sampling: pick a uniform point on the quad, convert area density to solid angle.
+     * The same test as hit(), but it only needs t, so it builds no ray or hit record.
+     */
     float pdf_value(const point3f& origin, const vec3f& direction) const override
     {
-        hit_record record;
-        if (!this->hit(ray(origin, direction), interval(0.001f, INF), record))
+        const float denominator = dot(normal, direction);
+        if (std::fabs(denominator) < 1e-8f)
         {
             return 0.0f;
         }
 
-        float distance_squared = record.t * record.t * direction.length_squared();
-        float cosine           = std::fabs(dot(direction, record.normal) / direction.length());
-        if (cosine <= 0.0f)
+        const float t = (plane_offset - dot(normal, origin)) / denominator;
+        if (!interval(0.001f, INF).contains(t))
         {
             return 0.0f;
         }
 
-        return distance_squared / (cosine * area);
+        const vec3f corner_to_hit = origin + t * direction - corner;
+        const float alpha         = dot(corner_to_hit, alpha_axis);
+        const float beta          = dot(corner_to_hit, beta_axis);
+        if (alpha < 0.0f || alpha > 1.0f || beta < 0.0f || beta > 1.0f)
+        {
+            return 0.0f;
+        }
+
+        // distance^2 / (cosine * area), with cosine = |d . n| / |d| and distance = t |d|
+        const float length_squared = direction.length_squared();
+        return t * t * length_squared * std::sqrt(length_squared) / (std::fabs(denominator) * area);
     }
 
     vec3f random(const point3f& origin) const override

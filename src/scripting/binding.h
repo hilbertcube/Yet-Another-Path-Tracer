@@ -47,7 +47,7 @@ struct sky_handle
 struct scene_state
 {
     rt::hittable_list world;
-    rt::hittable_list lights;
+    rt::light_list lights;
     rt::Camera camera;
     bool has_camera = false;
     std::string output;

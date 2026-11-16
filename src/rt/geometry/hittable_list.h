@@ -47,6 +47,18 @@ public:
         return hit_anything;
     }
 
+    bool occluded(const ray& incoming, interval t_range) const override
+    {
+        for (const auto& object : objects)
+        {
+            if (object->occluded(incoming, t_range))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     float pdf_value(const point3f& origin, const vec3f& direction) const override
     {
         if (objects.empty())

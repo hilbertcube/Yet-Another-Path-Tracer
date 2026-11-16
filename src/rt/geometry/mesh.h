@@ -65,12 +65,27 @@ public:
             return false;
         }
 
+        return complete_hit(incoming, t, barycentric_u, barycentric_v, record);
+    }
+
+    /*
+     * Fills `record` for a hit already found at distance t and barycentric coordinates (u, v),
+     * the way hit() would. bvh_node calls it after testing four triangles at once with SSE.
+     * Returns false if the triangle has no surface there (a cut-out texel), leaving `record`
+     * unchanged.
+     */
+    virtual bool complete_hit(const ray& incoming, float t, float barycentric_u,
+                              float barycentric_v, hit_record& record) const
+    {
         record.t     = t;
         record.point = incoming.at(t);
-        record.set_face_normal(incoming, unit_vector(cross(edge1, edge2)));
+        record.set_face_normal(incoming, unit_vector(cross(vertex1 - vertex0, vertex2 - vertex0)));
         record.surface_material = surface_material.get();
         return true;
     }
+
+    // Whether the point at barycentric coordinates (u, v) is cut out, so rays pass through it
+    virtual bool masked_at(float barycentric_u, float barycentric_v) const { return false; }
 
     AABB bounding_box() const override
     {
@@ -146,12 +161,22 @@ public:
         {
             return false;
         }
+        return complete_hit(incoming, t, barycentric_u, barycentric_v, record);
+    }
 
+    bool masked_at(float barycentric_u, float barycentric_v) const override
+    {
+        float u, v;
+        texture_coordinates(barycentric_u, barycentric_v, u, v);
+        return surface_material->masked_out(u, v);
+    }
+
+    bool complete_hit(const ray& incoming, float t, float barycentric_u, float barycentric_v,
+                      hit_record& record) const override
+    {
         const float weight0 = 1.0f - barycentric_u - barycentric_v;
-        const float u =
-            weight0 * texture_u[0] + barycentric_u * texture_u[1] + barycentric_v * texture_u[2];
-        const float v =
-            weight0 * texture_v[0] + barycentric_u * texture_v[1] + barycentric_v * texture_v[2];
+        float u, v;
+        texture_coordinates(barycentric_u, barycentric_v, u, v);
 
         // A cut-out texel is no hit. Checked before writing `record`, which may hold a closer hit.
         if (surface_material->masked_out(u, v))
@@ -173,6 +198,14 @@ public:
         record.v                = v;
         record.surface_material = surface_material.get();
         return true;
+    }
+
+private:
+    void texture_coordinates(float barycentric_u, float barycentric_v, float& u, float& v) const
+    {
+        const float weight0 = 1.0f - barycentric_u - barycentric_v;
+        u = weight0 * texture_u[0] + barycentric_u * texture_u[1] + barycentric_v * texture_u[2];
+        v = weight0 * texture_v[0] + barycentric_u * texture_v[1] + barycentric_v * texture_v[2];
     }
 };
 

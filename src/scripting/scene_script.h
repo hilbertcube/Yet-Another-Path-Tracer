@@ -4,6 +4,7 @@
 #include <string>
 
 #include "rt/geometry/hittable_list.h"
+#include "rt/geometry/light_list.h"
 #include "rt/render/camera.h"
 
 /*
@@ -16,10 +17,10 @@ namespace scripting
 
 struct scene_description
 {
-    rt::hittable_list world;  // in one BVH
-    rt::hittable_list lights; // what the shadow rays aim at; empty when the scene names none
-    rt::Camera camera;        // its output_path not set yet
-    std::string output;       // the image's file name, from output() or the script's name
+    rt::hittable_list world; // in one BVH
+    rt::light_list lights;   // what the shadow rays aim at; empty when the scene names none
+    rt::Camera camera;       // its output_path not set yet
+    std::string output;      // the image's file name, from output() or the script's name
 };
 
 scene_description load_scene(const std::filesystem::path& script);

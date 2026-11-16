@@ -103,13 +103,25 @@ public:
     // Light sampling. Only valid for stationary spheres (uses the center at time 0).
     float pdf_value(const point3f& origin, const vec3f& direction) const override
     {
-        hit_record record;
-        if (!this->hit(ray(origin, direction), interval(0.001f, INF), record))
+        // Whether the ray meets the sphere past 0.001, as hit() decides it, without a hit record
+        const point3f sphere_center   = center.at(0);
+        const vec3f origin_to_center  = sphere_center - origin;
+        const float direction_squared = direction.length_squared();
+        const float projection        = dot(direction, origin_to_center);
+        float distance_squared        = origin_to_center.length_squared();
+        const float discriminant =
+            projection * projection - direction_squared * (distance_squared - radius * radius);
+        if (discriminant < 0)
         {
             return 0.0f;
         }
+        const float sqrt_discriminant = std::sqrt(discriminant);
+        const float far_root          = (projection + sqrt_discriminant) / direction_squared;
+        if (far_root <= 0.001f)
+        {
+            return 0.0f; // both roots are behind (the near root is never past the far one)
+        }
 
-        float distance_squared = (center.at(0) - origin).length_squared();
         if (distance_squared <= radius * radius) // origin inside the sphere
         {
             return 1.0f / (4.0f * PI);

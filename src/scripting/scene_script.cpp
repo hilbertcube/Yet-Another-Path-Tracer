@@ -80,21 +80,21 @@ void set_camera(settings& s, scene_state& scene)
 void register_scene(sol::state& lua, scene_state& scene)
 {
     // add(shape, ...): put shapes in the scene; returns them
-    lua.set_function("add",
-                     [&scene](sol::variadic_args shapes)
-                     {
-                         if (shapes.size() == 0)
-                         {
-                             fail("add takes the shapes to put in the scene");
-                         }
-                         int number = 1;
-                         for (const sol::object shape : shapes)
-                         {
-                             scene.world.add(
-                                 to_shape(shape, "add: argument " + std::to_string(number++)).shape);
-                         }
-                         return shapes;
-                     });
+    lua.set_function(
+        "add",
+        [&scene](sol::variadic_args shapes)
+        {
+            if (shapes.size() == 0)
+            {
+                fail("add takes the shapes to put in the scene");
+            }
+            int number = 1;
+            for (const sol::object shape : shapes)
+            {
+                scene.world.add(to_shape(shape, "add: argument " + std::to_string(number++)).shape);
+            }
+            return shapes;
+        });
 
     // light(shape, weight): the shadow rays aim at this sphere or quad, `weight` (default 1)
     // times as often as at a light of weight 1. Returns the shape.
@@ -107,10 +107,7 @@ void register_scene(sol::state& lua, scene_state& scene)
                              fail("light: the shadow rays can aim at a sphere or a quad, not " +
                                   describe(value));
                          }
-                         for (int i = 0; i < weight.value_or(1); ++i)
-                         {
-                             scene.lights.add(shape.shape);
-                         }
+                         scene.lights.add(shape.shape, static_cast<float>(weight.value_or(1)));
                          return value;
                      });
 
@@ -139,19 +136,18 @@ void register_scene(sol::state& lua, scene_state& scene)
 
     // The renderer's generator, which starts from the same seed every run, so random layouts come
     // out the same; random_vector draws x first
-    lua.set_function("random_float", sol::overload([] { return rt::random_float(); },
-                                                   [](float low, float high)
-                                                   { return rt::random_float(low, high); }));
+    lua.set_function("random_float",
+                     sol::overload([] { return rt::random_float(); }, [](float low, float high)
+                                   { return rt::random_float(low, high); }));
     lua.set_function("random_vector",
-                     sol::overload(
-                         [](sol::this_state L) { return make_vector(L, rt::vec3f::random()); },
-                         [](float low, float high, sol::this_state L)
-                         { return make_vector(L, rt::vec3f::random(low, high)); }));
+                     sol::overload([](sol::this_state L)
+                                   { return make_vector(L, rt::vec3f::random()); },
+                                   [](float low, float high, sol::this_state L)
+                                   { return make_vector(L, rt::vec3f::random(low, high)); }));
 
     // hash_string(text): a fixed whole number for a string, to spread names over choices
     lua.set_function("hash_string",
-                     [](const std::string& text)
-                     {
+                     [](const std::string& text) {
                          return static_cast<lua_Integer>(std::hash<std::string>()(text) &
                                                          0x7fffffffffffffffull);
                      });
@@ -185,7 +181,7 @@ scene_description load_scene(const std::filesystem::path& file)
         layout.replace_extension(".layout.lua");
         sol::table vector_metatable = lua.create_table();
         lua.registry()["rt.vec"]    = vector_metatable;
-        sol::load_result prelude = lua.load(bindings::PRELUDE, "=prelude");
+        sol::load_result prelude    = lua.load(bindings::PRELUDE, "=prelude");
         if (!prelude.valid())
         {
             throw std::logic_error(sol::error(prelude).what());
@@ -232,7 +228,7 @@ void render_scene(const std::filesystem::path& file, const std::filesystem::path
 {
     scene_description scene  = load_scene(file);
     scene.camera.output_path = output_directory / scene.output;
-    if (scene.lights.objects.empty())
+    if (scene.lights.empty())
     {
         scene.camera.render(scene.world);
     }

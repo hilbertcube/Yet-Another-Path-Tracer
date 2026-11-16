@@ -124,13 +124,16 @@ private:
     void report_settings(bool sampling_lights) const
     {
         const render_settings& overrides = global_render_settings();
-        auto vec = [](const vec3f& v)
+        auto vec                         = [](const vec3f& v)
         {
             std::ostringstream out;
             out << '(' << v.x() << ", " << v.y() << ", " << v.z() << ')';
             return out.str();
         };
-        auto overridden = [](bool yes) { return yes ? "  [command line]" : ""; };
+        auto overridden = [](bool yes)
+        {
+            return yes ? "  [command line]" : "";
+        };
 
         std::clog << "Rendering " << output_path.string() << '\n'
                   << "  image size       " << image_width << 'x' << image_height << " ("
@@ -147,8 +150,8 @@ private:
             std::clog << "  depth of field   " << defocus_angle << " deg, focus at "
                       << focus_distance << '\n';
         }
-        std::clog << "  background       "
-                  << (sky ? std::string("sky image") : vec(background)) << '\n'
+        std::clog << "  background       " << (sky ? std::string("sky image") : vec(background))
+                  << '\n'
                   << "  light sampling   " << (sampling_lights ? "on" : "off") << '\n'
                   << "  denoise          " << (overrides.denoise ? "on" : "off") << '\n'
                   << "  threads          " << omp_get_max_threads() << '\n';
@@ -343,7 +346,7 @@ private:
 
             hit_record light_record;
             if (scattering_density > 0.0f &&
-                world.hit(to_light, interval(0.001f, INF), light_record))
+                shadow_ray_reaches_light(to_light, world, *lights, light_record))
             {
                 color light_emission = light_record.surface_material->emitted(
                     to_light, light_record, light_record.u, light_record.v, light_record.point);
@@ -377,6 +380,33 @@ private:
         color indirect_light = ray_color(scattered, depth - 1, world, lights, weight);
         return emission + direct_light +
                scattering.attenuation * indirect_light * (scattering_density / sample_density);
+    }
+
+    /*
+     * Follows a shadow ray toward the lights and fills `light_record` with the surface whose
+     * emission it brings back. Returns false if it reaches nothing.
+     *
+     * A light with a material is one of the world's own objects, so the ray first finds where it
+     * meets the lights, then only asks whether anything lies in front of that point. That
+     * any-hit test can stop at the first blocker it finds, unlike a closest-hit search through
+     * the whole world. The factor keeps the light's own surface out of the blocking test.
+     *
+     * A light without a material is a stand-in that only aims the shadow rays, such as a sphere
+     * inside a glowing lamp glass. The light comes from whatever the ray hits first in the world
+     * (the glass), so that needs the full closest-hit search.
+     */
+    static bool shadow_ray_reaches_light(const ray& to_light, const hittable& world,
+                                         const hittable& lights, hit_record& light_record)
+    {
+        if (!lights.hit(to_light, interval(0.001f, INF), light_record))
+        {
+            return false;
+        }
+        if (!light_record.surface_material)
+        {
+            return world.hit(to_light, interval(0.001f, INF), light_record);
+        }
+        return !world.occluded(to_light, interval(0.001f, light_record.t * 0.9999f));
     }
 
     // Russian roulette: after a few bounces, end the path with probability 1 - p and boost

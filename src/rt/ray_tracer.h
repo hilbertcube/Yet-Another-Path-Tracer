@@ -22,6 +22,7 @@
 // Geometry and acceleration
 #include "rt/geometry/hittable.h"
 #include "rt/geometry/hittable_list.h"
+#include "rt/geometry/light_list.h"
 #include "rt/geometry/sphere.h"
 #include "rt/geometry/quad.h"
 #include "rt/geometry/triangle.h"

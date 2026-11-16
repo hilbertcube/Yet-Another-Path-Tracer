@@ -38,6 +38,17 @@ public:
 
     virtual bool hit(const ray& incoming, interval t_range, hit_record& record) const = 0;
 
+    /*
+     * Whether anything blocks the ray within t_range, for shadow rays. Unlike hit() it may stop
+     * at the first hit it finds rather than the closest, and it reports no details. Overridden
+     * where that saves work (bvh_node, hittable_list and the transforms that wrap them).
+     */
+    virtual bool occluded(const ray& incoming, interval t_range) const
+    {
+        hit_record record;
+        return hit(incoming, t_range, record);
+    }
+
     virtual AABB bounding_box() const = 0;
 
     /// Density (over solid angle) of picking `direction` from `origin` via random().
@@ -70,6 +81,12 @@ public:
         record.point += offset;
 
         return true;
+    }
+
+    bool occluded(const ray& incoming, interval t_range) const override
+    {
+        return object->occluded(
+            ray(incoming.origin() - offset, incoming.direction(), incoming.time()), t_range);
     }
 
     AABB bounding_box() const override { return bounds; }
@@ -128,20 +145,7 @@ public:
 
     bool hit(const ray& incoming, interval t_range, hit_record& record) const override
     {
-        // Transform the ray from world space to object space.
-        auto origin =
-            point3f((cos_theta * incoming.origin().x()) - (sin_theta * incoming.origin().z()),
-                    incoming.origin().y(),
-                    (sin_theta * incoming.origin().x()) + (cos_theta * incoming.origin().z()));
-
-        auto direction =
-            vec3f((cos_theta * incoming.direction().x()) - (sin_theta * incoming.direction().z()),
-                  incoming.direction().y(),
-                  (sin_theta * incoming.direction().x()) + (cos_theta * incoming.direction().z()));
-
-        ray rotated_ray(origin, direction, incoming.time());
-
-        if (!object->hit(rotated_ray, t_range, record))
+        if (!object->hit(to_object_space(incoming), t_range, record))
         {
             return false;
         }
@@ -158,9 +162,30 @@ public:
         return true;
     }
 
+    bool occluded(const ray& incoming, interval t_range) const override
+    {
+        return object->occluded(to_object_space(incoming), t_range);
+    }
+
     AABB bounding_box() const override { return bounds; }
 
 private:
+    // Transform the ray from world space to object space
+    ray to_object_space(const ray& incoming) const
+    {
+        auto origin =
+            point3f((cos_theta * incoming.origin().x()) - (sin_theta * incoming.origin().z()),
+                    incoming.origin().y(),
+                    (sin_theta * incoming.origin().x()) + (cos_theta * incoming.origin().z()));
+
+        auto direction =
+            vec3f((cos_theta * incoming.direction().x()) - (sin_theta * incoming.direction().z()),
+                  incoming.direction().y(),
+                  (sin_theta * incoming.direction().x()) + (cos_theta * incoming.direction().z()));
+
+        return ray(origin, direction, incoming.time());
+    }
+
     shared_ptr<hittable> object;
     float sin_theta;
     float cos_theta;

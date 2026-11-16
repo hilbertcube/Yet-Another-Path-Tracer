@@ -12,6 +12,7 @@
 #include "rt/geometry/AABB.h"
 #include "rt/geometry/hittable.h"
 #include "rt/geometry/hittable_list.h"
+#include "rt/geometry/mesh.h"
 
 #include "rt/util/def.h"
 
@@ -22,7 +23,8 @@ namespace rt
  * Bounding volume hierarchy over a set of hittables: built as a binary tree with the surface
  * area heuristic (SAH), then collapsed into a 4-wide tree whose four child boxes are tested
  * at once with SSE. Nodes live in one flat array, and traversal is iterative, visiting the
- * nearest hit child first.
+ * nearest hit child first. A leaf made only of mesh triangles is copied into a TriangleBlock, so
+ * its triangles are tested together with SSE too, without a virtual call or pointer chase each.
  */
 class bvh_node : public hittable
 {
@@ -36,6 +38,25 @@ public:
     }
 
     bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    {
+        return traverse<false>(incoming, t_range, record);
+    }
+
+    bool occluded(const ray& incoming, interval t_range) const override
+    {
+        hit_record unused;
+        return traverse<true>(incoming, t_range, unused);
+    }
+
+    AABB bounding_box() const override { return bounds; }
+
+private:
+    /*
+     * The closest hit (any_hit = false), or, for shadow rays, whether there is any hit at all
+     * (any_hit = true): that returns at the first one found, and leaves `record` alone.
+     */
+    template <bool any_hit>
+    bool traverse(const ray& incoming, interval t_range, hit_record& record) const
     {
         if (nodes.empty())
         {
@@ -68,12 +89,36 @@ public:
 
         while (true)
         {
-            if (current.count > 0)
+            if (current.count & TRIANGLE_LEAF)
+            {
+                // Leaf of up to four mesh triangles, tested together
+                const TriangleBlock& block = triangle_blocks[current.index];
+                if constexpr (any_hit)
+                {
+                    if (block_occluded(block, incoming, t_range))
+                    {
+                        return true;
+                    }
+                }
+                else if (block_hit(block, incoming, t_range, record))
+                {
+                    hit_anything = true;
+                    t_range.max  = record.t;
+                }
+            }
+            else if (current.count > 0)
             {
                 // Leaf: test its primitives, shrinking the range to the closest hit
                 for (uint32_t i = current.index; i < current.index + current.count; ++i)
                 {
-                    if (primitives[i]->hit(incoming, t_range, record))
+                    if constexpr (any_hit)
+                    {
+                        if (primitives[i]->occluded(incoming, t_range))
+                        {
+                            return true;
+                        }
+                    }
+                    else if (primitives[i]->hit(incoming, t_range, record))
                     {
                         hit_anything = true;
                         t_range.max  = record.t;
@@ -183,9 +228,6 @@ public:
         }
     }
 
-    AABB bounding_box() const override { return bounds; }
-
-private:
     /*
      * One node of the 4-wide tree: each lane describes one child, and the bounds are stored
      * structure-of-arrays (all four min x, then all four min y, ...) so one SSE load fetches a
@@ -213,6 +255,35 @@ private:
             return 2.0f * (size_x * size_y + size_y * size_z + size_z * size_x);
         }
     };
+
+    /*
+     * Up to four mesh triangles, structure-of-arrays like Node, ready for a 4-wide
+     * Möller–Trumbore test. Edges are precomputed. Unused lanes are all zero: their determinant
+     * is 0, so they never hit.
+     */
+    struct alignas(16) TriangleBlock
+    {
+        float vertex0[3][4]; // [axis][triangle]
+        float edge1[3][4];   // vertex1 - vertex0
+        float edge2[3][4];   // vertex2 - vertex0
+        const mesh_triangle* triangle[4];
+    };
+
+    // The ray's origin and direction broadcast to all four lanes, for the triangle tests
+    struct RayLanes
+    {
+        __m128 origin[3];
+        __m128 direction[3];
+    };
+
+    static RayLanes broadcast(const ray& incoming)
+    {
+        const point3f& origin  = incoming.origin();
+        const vec3f& direction = incoming.direction();
+        return {
+            {_mm_set1_ps(origin.x()), _mm_set1_ps(origin.y()), _mm_set1_ps(origin.z())},
+            {_mm_set1_ps(direction.x()), _mm_set1_ps(direction.y()), _mm_set1_ps(direction.z())}};
+    }
 
     struct StackEntry
     {
@@ -258,10 +329,13 @@ private:
     static constexpr uint32_t MAX_LEAF_SIZE = 4;
     static constexpr uint32_t EMPTY_SLOT    = UINT32_MAX; // lane with no child
     static constexpr int STACK_SIZE         = 128;        // SAH trees stay far shallower
+    // Set in a leaf's count when its child index points into triangle_blocks
+    static constexpr uint32_t TRIANGLE_LEAF = 0x80000000u;
 
     std::vector<shared_ptr<hittable>> owned; // keeps the primitives alive, in leaf order
     std::vector<const hittable*> primitives; // raw pointers for traversal, same order
     std::vector<Node> nodes;                 // 4-wide tree; nodes[0] is the root
+    std::vector<TriangleBlock> triangle_blocks;
     AABB bounds;
 
     void build()
@@ -308,6 +382,190 @@ private:
             primitives[i] = sorted[i].get();
         }
         owned = std::move(sorted);
+
+        pack_triangle_leaves();
+    }
+
+    // Copies every leaf made only of mesh triangles into a TriangleBlock, and points it there
+    void pack_triangle_leaves()
+    {
+        for (Node& node : nodes)
+        {
+            for (int lane = 0; lane < 4; ++lane)
+            {
+                const uint32_t first = node.child[lane], count = node.count[lane];
+                if (node.child[lane] == EMPTY_SLOT || count == 0 || count > 4)
+                {
+                    continue;
+                }
+
+                TriangleBlock block = {};
+                bool all_triangles  = true;
+                for (uint32_t i = 0; i < count && all_triangles; ++i)
+                {
+                    const auto* face = dynamic_cast<const mesh_triangle*>(primitives[first + i]);
+                    if (!face)
+                    {
+                        all_triangles = false;
+                        break;
+                    }
+                    const vec3f edge1 = face->vertex1 - face->vertex0;
+                    const vec3f edge2 = face->vertex2 - face->vertex0;
+                    for (int axis = 0; axis < 3; ++axis)
+                    {
+                        block.vertex0[axis][i] = face->vertex0[axis];
+                        block.edge1[axis][i]   = edge1[axis];
+                        block.edge2[axis][i]   = edge2[axis];
+                    }
+                    block.triangle[i] = face;
+                }
+                if (!all_triangles)
+                {
+                    continue;
+                }
+
+                node.child[lane] = static_cast<uint32_t>(triangle_blocks.size());
+                node.count[lane] = count | TRIANGLE_LEAF;
+                triangle_blocks.push_back(block);
+            }
+        }
+    }
+
+    /*
+     * Möller–Trumbore on the four triangles of a block at once, the same test as
+     * mesh_triangle::hit. Returns a bit mask of the triangles hit inside t_range, with each one's
+     * distance and barycentric coordinates.
+     */
+    static int intersect_block(const TriangleBlock& block, const RayLanes& lanes, interval t_range,
+                               __m128& t, __m128& barycentric_u, __m128& barycentric_v)
+    {
+        const __m128 edge1_x = _mm_load_ps(block.edge1[0]);
+        const __m128 edge1_y = _mm_load_ps(block.edge1[1]);
+        const __m128 edge1_z = _mm_load_ps(block.edge1[2]);
+        const __m128 edge2_x = _mm_load_ps(block.edge2[0]);
+        const __m128 edge2_y = _mm_load_ps(block.edge2[1]);
+        const __m128 edge2_z = _mm_load_ps(block.edge2[2]);
+        const __m128 dir_x   = lanes.direction[0];
+        const __m128 dir_y   = lanes.direction[1];
+        const __m128 dir_z   = lanes.direction[2];
+
+        // direction x edge2
+        const __m128 cross_x = _mm_sub_ps(_mm_mul_ps(dir_y, edge2_z), _mm_mul_ps(dir_z, edge2_y));
+        const __m128 cross_y = _mm_sub_ps(_mm_mul_ps(dir_z, edge2_x), _mm_mul_ps(dir_x, edge2_z));
+        const __m128 cross_z = _mm_sub_ps(_mm_mul_ps(dir_x, edge2_y), _mm_mul_ps(dir_y, edge2_x));
+        const __m128 determinant =
+            _mm_add_ps(_mm_add_ps(_mm_mul_ps(edge1_x, cross_x), _mm_mul_ps(edge1_y, cross_y)),
+                       _mm_mul_ps(edge1_z, cross_z));
+
+        // Parallel to the triangle: |determinant| < epsilon, as in mesh_triangle::hit
+        const __m128 absolute = _mm_andnot_ps(_mm_set1_ps(-0.0f), determinant);
+        __m128 valid = _mm_cmpnlt_ps(absolute, _mm_set1_ps(std::numeric_limits<float>::epsilon()));
+        const __m128 inverse = _mm_div_ps(_mm_set1_ps(1.0f), determinant);
+
+        const __m128 offset_x = _mm_sub_ps(lanes.origin[0], _mm_load_ps(block.vertex0[0]));
+        const __m128 offset_y = _mm_sub_ps(lanes.origin[1], _mm_load_ps(block.vertex0[1]));
+        const __m128 offset_z = _mm_sub_ps(lanes.origin[2], _mm_load_ps(block.vertex0[2]));
+
+        const __m128 zero = _mm_setzero_ps();
+        const __m128 one  = _mm_set1_ps(1.0f);
+        barycentric_u     = _mm_mul_ps(inverse, _mm_add_ps(_mm_add_ps(_mm_mul_ps(offset_x, cross_x),
+                                                                      _mm_mul_ps(offset_y, cross_y)),
+                                                           _mm_mul_ps(offset_z, cross_z)));
+        valid             = _mm_and_ps(
+            valid, _mm_and_ps(_mm_cmpge_ps(barycentric_u, zero), _mm_cmple_ps(barycentric_u, one)));
+        if (_mm_movemask_ps(valid) == 0)
+        {
+            return 0;
+        }
+
+        // offset x edge1
+        const __m128 second_x =
+            _mm_sub_ps(_mm_mul_ps(offset_y, edge1_z), _mm_mul_ps(offset_z, edge1_y));
+        const __m128 second_y =
+            _mm_sub_ps(_mm_mul_ps(offset_z, edge1_x), _mm_mul_ps(offset_x, edge1_z));
+        const __m128 second_z =
+            _mm_sub_ps(_mm_mul_ps(offset_x, edge1_y), _mm_mul_ps(offset_y, edge1_x));
+
+        barycentric_v = _mm_mul_ps(inverse, _mm_add_ps(_mm_add_ps(_mm_mul_ps(dir_x, second_x),
+                                                                  _mm_mul_ps(dir_y, second_y)),
+                                                       _mm_mul_ps(dir_z, second_z)));
+        valid         = _mm_and_ps(valid,
+                                   _mm_and_ps(_mm_cmpge_ps(barycentric_v, zero),
+                                              _mm_cmple_ps(_mm_add_ps(barycentric_u, barycentric_v), one)));
+
+        t = _mm_mul_ps(inverse, _mm_add_ps(_mm_add_ps(_mm_mul_ps(edge2_x, second_x),
+                                                      _mm_mul_ps(edge2_y, second_y)),
+                                           _mm_mul_ps(edge2_z, second_z)));
+        // Strictly inside, like interval::surrounds
+        valid = _mm_and_ps(valid, _mm_and_ps(_mm_cmpgt_ps(t, _mm_set1_ps(t_range.min)),
+                                             _mm_cmplt_ps(t, _mm_set1_ps(t_range.max))));
+        return _mm_movemask_ps(valid);
+    }
+
+    // The closest triangle of the block hit inside t_range, written to `record`
+    // Kept out of line, so the traversal loop stays small for scenes with no triangles
+    __attribute__((noinline)) static bool block_hit(const TriangleBlock& block, const ray& incoming,
+                                                    interval t_range, hit_record& record)
+    {
+        const RayLanes lanes = broadcast(incoming);
+        __m128 t, barycentric_u, barycentric_v;
+        int mask = intersect_block(block, lanes, t_range, t, barycentric_u, barycentric_v);
+        if (mask == 0)
+        {
+            return false;
+        }
+
+        alignas(16) float distance[4], u[4], v[4];
+        _mm_store_ps(distance, t);
+        _mm_store_ps(u, barycentric_u);
+        _mm_store_ps(v, barycentric_v);
+
+        // Nearest first; a triangle cut out at that point lets the next one take the hit
+        while (mask != 0)
+        {
+            int nearest = __builtin_ctz(mask);
+            for (int rest = mask & (mask - 1); rest != 0; rest &= rest - 1)
+            {
+                int lane = __builtin_ctz(rest);
+                if (distance[lane] < distance[nearest])
+                {
+                    nearest = lane;
+                }
+            }
+            if (block.triangle[nearest]->complete_hit(incoming, distance[nearest], u[nearest],
+                                                      v[nearest], record))
+            {
+                return true;
+            }
+            mask &= ~(1 << nearest);
+        }
+        return false;
+    }
+
+    // Whether any triangle of the block blocks the ray inside t_range
+    __attribute__((noinline)) static bool block_occluded(const TriangleBlock& block,
+                                                         const ray& incoming, interval t_range)
+    {
+        const RayLanes lanes = broadcast(incoming);
+        __m128 t, barycentric_u, barycentric_v;
+        int mask = intersect_block(block, lanes, t_range, t, barycentric_u, barycentric_v);
+        if (mask == 0)
+        {
+            return false;
+        }
+
+        alignas(16) float u[4], v[4];
+        _mm_store_ps(u, barycentric_u);
+        _mm_store_ps(v, barycentric_v);
+        for (; mask != 0; mask &= mask - 1)
+        {
+            const int lane = __builtin_ctz(mask);
+            if (!block.triangle[lane]->masked_at(u[lane], v[lane]))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     void subdivide(std::vector<BinaryNode>& binary_nodes, uint32_t node_index, uint32_t first,
