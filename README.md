@@ -8,7 +8,7 @@ A CPU-based path tracer written in C++17 with OpenMP rendering. Started from Pet
 ![Christmas](images/christmas.png)
 ![Mustang](images/mustang.png)
 ![Neon Stage](images/neon_stage.png)
-![Golden Dragon](images/dragon.png)
+![Golden Dragon](images/golden_dragon.png)
 ![Campfire](images/bunny_campfire.png)
 ![Towers](images/building.png)
 
