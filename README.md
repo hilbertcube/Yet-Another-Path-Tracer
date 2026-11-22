@@ -2,15 +2,15 @@
 
 A CPU-based path tracer written in C++17 with OpenMP rendering. Started from Peter Shirley's [*Ray Tracing in One Weekend*](https://raytracing.github.io/books/RayTracingInOneWeekend.html) series ([book 2](https://raytracing.github.io/books/RayTracingTheNextWeek.html), [book 3](https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html)) then goes well beyond it.
 
-![Kitchen](images/kitchen.png)
-![Teapot Gallery](images/material_showcase.png)
-![Sculpture Gallery](images/sculpture_gallery.png)
-![Christmas](images/christmas.png)
-![Mustang](images/mustang.png)
-![Neon Stage](images/neon_stage.png)
-![Golden Dragon](images/golden_dragon.png)
-![Campfire](images/bunny_campfire.png)
-![Towers](images/building.png)
+![Kitchen](images/jpeg/kitchen.jpg)
+![Teapot Gallery](images/jpeg/material_showcase.jpg)
+![Sculpture Gallery](images/jpeg/sculpture_gallery.jpg)
+![Christmas](images/jpeg/christmas.jpg)
+![Mustang](images/jpeg/mustang.jpg)
+![Neon Stage](images/jpeg/neon_stage.jpg)
+![Golden Dragon](images/jpeg/golden_dragon.jpg)
+![Campfire](images/jpeg/bunny_campfire.jpg)
+![Towers](images/jpeg/building.jpg)
 
 ## Features
 
