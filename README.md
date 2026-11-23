@@ -66,16 +66,16 @@ Run from the repository root, since the scenes load `models/` and `texture/` fro
 
 | Script | Scene | Script | Scene |
 | --- | --- | --- | --- |
-| `01_spheres.lua` | Spheres | `10_multiple_models.lua` | Multiple models |
-| `02_checkered_spheres.lua` | Checkered spheres | `11_dragon.lua` | Dragon (250k triangles) |
-| `03_earth.lua` | Earth | `12_sculpture_gallery.lua` | Sculpture gallery |
-| `04_perlin_spheres.lua` | Perlin spheres | `13_neon_stage.lua` | Neon stage |
-| `05_quads.lua` | Quads | `14_bunny_campfire.lua` | Bunny campfire |
-| `06_simple_light.lua` | Simple light | `15_christmas.lua` | Christmas |
-| `07_cornell_box.lua` | Cornell box | `16_material_showcase.lua` | Material showcase |
-| `08_final_scene.lua` | Book 2 final scene | `17_kitchen.lua` | Kitchen |
-| `09_teapot.lua` | Teapot | `18_mustang.lua` | Mustang |
-| | | `19_building.lua` | Art Deco towers |
+| `01_spheres.lua` | Spheres | `11_dragon.lua` | Dragon (250k triangles) |
+| `02_checkered_spheres.lua` | Checkered spheres | `12_sculpture_gallery.lua` | Sculpture gallery |
+| `03_earth.lua` | Earth | `13_neon_stage.lua` | Neon stage |
+| `04_perlin_spheres.lua` | Perlin spheres | `14_bunny_campfire.lua` | Bunny campfire |
+| `05_quads.lua` | Quads | `15_christmas.lua` | Christmas |
+| `06_simple_light.lua` | Simple light | `16_material_showcase.lua` | Material showcase |
+| `07_cornell_box.lua` | Cornell box | `17_kitchen.lua` | Kitchen |
+| `08_final_scene.lua` | Book 2 final scene | `18_mustang.lua` | Mustang |
+| `09_teapot.lua` | Teapot | `19_building.lua` | Art Deco towers |
+| `10_multiple_models.lua` | Multiple models | `20_starlink_v1-5.lua` | Starlink satellite |
 
 The scripts from `09_teapot.lua` on need models.
 
@@ -127,3 +127,4 @@ The graph is drawn by Brendan Gregg's [FlameGraph](https://github.com/brendangre
 ### Textures
 
 - [Poly Haven](https://polyhaven.com/) (CC0): the Belfast Sunset (Pure Sky) sky and the Aerial Grass Rock texture in `texture/`, used by the Art Deco towers scene
+- [Solar System Scope](https://www.solarsystemscope.com/textures/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): the 8k stars and Milky Way in `texture/`, used by the Starlink scene

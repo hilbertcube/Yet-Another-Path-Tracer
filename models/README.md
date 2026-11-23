@@ -63,3 +63,7 @@ Two free models from CGTrader (a free account is needed to download). After plac
 
 - [Fantasy Art Deco Architecture Classic 01](https://www.cgtrader.com/free-3d-models/exterior/sci-fi-exterior/fantasy-art-deco-architecture-classic-01): put `FC1.obj` in `models/Building/OBJ/`, and unpack `textures.rar` into `models/Building/` so the images end up in `models/Building/textures/`.
 - [Free Realistic Tree Aset Pack](https://www.cgtrader.com/free-3d-models/plant/leaf/free-realistic-tree-aset-pack): put `Realistic+Trees+.obj` in `models/Trees/`, and unpack `texture.zip` there so the images end up in `models/Trees/texture/`.
+
+## Starlink Satellite (`20_starlink_v1-5.lua`)
+
+Downloaded from [Sketchfab](https://sketchfab.com/3d-models/starlink-spacex-satellite-0a60f6720c5141c9a1c6d71aac108b31) (a free account is needed to download). Put the download's `textures/` folder in `models/StarlinkV1.5/`, and unpack `starlink.obj` and `starlink.mtl` from `source/starlink.7z` into `models/StarlinkV1.5/`. The archive's own copy of the textures is not needed.
