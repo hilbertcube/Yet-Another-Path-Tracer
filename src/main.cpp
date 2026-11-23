@@ -14,7 +14,7 @@ int main(int argc, char** argv)
     /*
      * Usage: ./main scene [output_directory] [--spp N] [--width N] [--denoise]
      *   scene             the scene script, e.g. scenes/07_cornell_box.lua
-     *   output_directory  where the image is written (defaults to images/, created if missing)
+     *   output_directory  where the image is written (defaults to images/png/, created if missing)
      *   --spp N           samples per pixel for the whole render, instead of the scene's own
      *   --width N         image width, instead of the scene's own (the aspect ratio stays)
      *   --denoise         clean the image with Intel Open Image Denoise, which makes a low
@@ -48,7 +48,7 @@ int main(int argc, char** argv)
         return 1;
     }
     const std::filesystem::path scene      = positional[0];
-    std::filesystem::path output_directory = positional.size() > 1 ? positional[1] : "images";
+    std::filesystem::path output_directory = positional.size() > 1 ? positional[1] : "images/png";
 
     // Scene setup (model loading, BVH builds) and rendering together
     rt::ScopedTimer timer("Total");

@@ -11,6 +11,7 @@ A CPU-based path tracer written in C++17 with OpenMP rendering. Started from Pet
 ![Golden Dragon](images/jpeg/golden_dragon.jpg)
 ![Campfire](images/jpeg/bunny_campfire.jpg)
 ![Towers](images/jpeg/building.jpg)
+![Starlink](images/jpeg/starlink.jpg)
 
 ## Features
 
@@ -56,7 +57,7 @@ Run from the repository root, since the scenes load `models/` and `texture/` fro
 ```
 
 ```bash
-./build/main scenes/18_mustang.lua                                  # render to images/mustang.png
+./build/main scenes/18_mustang.lua                                  # render to images/png/mustang.png
 ./build/main scenes/18_mustang.lua renders                          # same, but into renders/
 ./build/main scenes/18_mustang.lua --spp 64 --denoise               # a quick, clean preview
 ./build/main scenes/18_mustang.lua --width 320 --spp 16 --denoise   # a rough one, to check a layout
