@@ -36,12 +36,39 @@ local field_of_view = 30
 local distance      = 1.15 * radius / math.tan(math.rad(field_of_view / 2))
 
 --[[
-The sun as it is above the atmosphere: white (nothing scatters out its blue), the real 0.53
-degrees across, so shadows are crisp, and the only strong light. It rakes across from the right
-and a little behind the camera, so the body's parts cast shadows instead of being lit flat.
+The sun in the frame, just past the array's upper-left edge, behind the satellite, so it
+backlights it against the glare. It is the real 0.53 degrees across, which keeps the shadows
+crisp, and a touch warm.
 ]]
-lights.sun{direction = unit_vector(0.6 * toward_camera + right + 0.5 * camera_up),
-           color = {4.5, 4.45, 4.35}}
+local sun_distance = 10000
+-- 7 degrees off the view's center, toward the upper left
+local to_sun       = unit_vector(-toward_camera + math.tan(math.rad(7)) *
+                                 (-0.55 * right + camera_up))
+local sun_color    = vec(1.0, 0.94, 0.84)
+
+--[[
+The glare: the renderer has no bloom, so the sun is wrapped in 13 spheres of glowing haze,
+from 1 to 15 degrees across, each 1.25 times the last (close steps, so no rings show). A line of sight picks up glow from every
+sphere it crosses, more the nearer it passes the sun's center, so their sum fades smoothly
+outward, about as 1 / angle^2.5: steeply, since even a faint glow shows plainly against black.
+Each sphere blocks `blocks` of the light along the line through its middle, and its emission is
+scaled to give that line `glow`.
+]]
+local shell_count, blocks = 13, 0.05
+local sun_center          = sun_distance * to_sun
+for k = 0, shell_count - 1 do
+    local half_angle   = 0.5 * 1.25 ^ k
+    local glow         = 3.2 * (0.5 / half_angle) ^ 2.5
+    local shell_radius = sun_distance * math.tan(math.rad(half_angle))
+    add(constant_medium{boundary = sphere{center = sun_center, radius = shell_radius},
+                        density = -math.log(1 - blocks) / (2 * shell_radius),
+                        phase = glowing_medium{albedo = {0, 0, 0},
+                                               emission = (glow / blocks) * sun_color}})
+end
+
+-- The haze dims the sunlight that crosses them on its way in, so the sun is brightened to match
+lights.sun{direction = to_sun, distance = sun_distance,
+           color = 4.5 / (1 - blocks) ^ shell_count * sun_color}
 
 --[[
 Earthshine: the only other light in orbit is sunlight off the Earth, from below the satellite
