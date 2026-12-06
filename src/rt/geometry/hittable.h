@@ -1,3 +1,10 @@
+/**
+ * @file hittable.h
+ * @brief Base interface for everything a ray can hit: closest hit, any-hit occlusion for shadow
+ *        rays, bounding box, and light sampling (pdf_value and random). Also defines the hit
+ *        record, and the translate and rotate_y wrappers that move another hittable.
+ */
+
 #pragma once
 
 #include "rt/math/ray.h"

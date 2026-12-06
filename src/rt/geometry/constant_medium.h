@@ -1,3 +1,10 @@
+/**
+ * @file constant_medium.h
+ * @brief Participating medium of constant density inside a boundary shape, such as fog or smoke. A
+ *        ray travels a random distance through it, based on the density, before scattering with the
+ *        medium's phase function material.
+ */
+
 #pragma once
 
 #include "rt/geometry/hittable.h"

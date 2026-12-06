@@ -1,3 +1,10 @@
+/**
+ * @file light_list.h
+ * @brief The lights that shadow rays aim at, each picked in proportion to its weight. Stores each
+ *        light once, so a heavy weight costs no extra intersection tests, and keeps pdf_value
+ *        consistent with how random() picks.
+ */
+
 #pragma once
 
 #include <vector>

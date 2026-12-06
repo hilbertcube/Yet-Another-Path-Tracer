@@ -1,3 +1,10 @@
+/**
+ * @file mesh.h
+ * @brief Triangle meshes: the lean mesh_triangle (Möller–Trumbore) and attributed_triangle with
+ *        texture coordinates and vertex normals. Also loads OBJ files with tinyobjloader, computes
+ *        smooth normals with a crease angle, and scales, moves, rotates and places whole meshes.
+ */
+
 #pragma once
 
 #include "rt/geometry/hittable_list.h"

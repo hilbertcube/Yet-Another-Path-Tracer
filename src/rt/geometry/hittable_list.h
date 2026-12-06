@@ -1,3 +1,10 @@
+/**
+ * @file hittable_list.h
+ * @brief A list of hittables treated as one object: it finds the closest hit among them, answers
+ *        shadow-ray occlusion and keeps their combined bounding box. As a light it samples one
+ *        member at random and averages their densities.
+ */
+
 #pragma once
 
 #include <memory>

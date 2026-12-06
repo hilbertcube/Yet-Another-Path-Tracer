@@ -1,3 +1,11 @@
+/**
+ * @file bvh_node.h
+ * @brief Bounding volume hierarchy that speeds up ray-scene intersection. It is built as a binary
+ *        tree with the surface area heuristic, then collapsed into a flat 4-wide tree traversed
+ *        iteratively with SSE; leaves of mesh triangles are packed so their triangles are tested
+ *        together too. Supports both closest-hit and any-hit (shadow) queries.
+ */
+
 #pragma once
 
 #include <algorithm>

@@ -1,3 +1,9 @@
+/**
+ * @file triangle.h
+ * @brief Standalone flat triangle primitive with a plane and inside-outside test, for hand-built
+ *        shapes. Also builds a pyramid from a quad base and four triangles.
+ */
+
 #pragma once
 
 #include <cmath>

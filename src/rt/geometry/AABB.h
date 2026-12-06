@@ -1,3 +1,10 @@
+/**
+ * @file AABB.h
+ * @brief Axis-aligned bounding box: built from two corners or by merging boxes, tested against a
+ *        ray with the slab method, and padded so flat shapes never get a zero-width box. Used by
+ *        every hittable and by the BVH.
+ */
+
 #pragma once
 
 #include "rt/math/interval.h"

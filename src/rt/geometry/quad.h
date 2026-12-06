@@ -1,3 +1,9 @@
+/**
+ * @file quad.h
+ * @brief Parallelogram primitive given by a corner and two edges, which can also be sampled as an
+ *        area light. Also builds a box from six quads.
+ */
+
 #pragma once
 
 #include <cmath>

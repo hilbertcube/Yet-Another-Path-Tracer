@@ -1,3 +1,10 @@
+/**
+ * @file sphere.h
+ * @brief Sphere primitive, stationary or moving between two centers for motion blur. Computes
+ *        texture coordinates only when its material needs them, and samples the cone of directions
+ *        it covers when used as a light.
+ */
+
 #pragma once
 
 #include <cmath>
