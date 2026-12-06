@@ -1,3 +1,9 @@
+/**
+ * @file camera_guides.cpp
+ * @brief Renders the denoiser's guide images, the albedo and normal of the first non-specular
+ *        surface at each pixel, and passes them with the framebuffer to the denoiser.
+ */
+
 #include <chrono>
 #include <iostream>
 

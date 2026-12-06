@@ -1,3 +1,9 @@
+/**
+ * @file load_model.h
+ * @brief Places a loaded mesh in the scene: optionally tilts and turns it, scales it to a given
+ *        height with its base centered on a point, and wraps it in its own BVH.
+ */
+
 #pragma once
 
 #include "rt/acceleration/bvh_node.h"

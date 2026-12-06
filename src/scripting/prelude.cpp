@@ -1,4 +1,9 @@
-// The Lua code run before every scene script
+/**
+ * @file prelude.cpp
+ * @brief Lua code run before every scene script. Defines the vector type and its math (vec, dot,
+ *        cross...) and placed(), which lets an editor-written layout file override positions in the
+ *        scene.
+ */
 namespace scripting::bindings
 {
 

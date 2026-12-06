@@ -1,6 +1,12 @@
+/**
+ * @file materials.cpp
+ * @brief Lua bindings for textures and materials: one function per class, named after it, that
+ *        reads a table of settings and builds the object. Colors and textures are accepted
+ *        interchangeably where a material takes an albedo.
+ */
+
 #include "scripting/binding.h"
 
-// Textures and materials for scripts: one function per class, named after it
 namespace scripting::bindings
 {
 

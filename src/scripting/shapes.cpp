@@ -1,3 +1,10 @@
+/**
+ * @file shapes.cpp
+ * @brief Lua bindings for shapes: sphere, quad, box, pyramid, constant_medium and model (OBJ files,
+ *        with per-part materials). Also bvh_node, translate and rotate_y, and queries on placed
+ *        models such as their bounds.
+ */
+
 #include <stdexcept>
 #include <string>
 #include <unordered_map>

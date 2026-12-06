@@ -1,3 +1,10 @@
+/**
+ * @file settings.cpp
+ * @brief Reads values from Lua for the bindings: numbers, colors, vectors, textures and materials,
+ *        with errors that name the function and setting at fault. Points out likely misspellings of
+ *        a missing setting, and rejects settings that nothing read.
+ */
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>

@@ -1,3 +1,10 @@
+/**
+ * @file scene_script.cpp
+ * @brief Loads and runs a scene script: sets up the Lua state, the prelude and the require path,
+ *        and registers add, light, camera, sky_image, output and the random helpers. render_scene
+ *        then renders the scene it built.
+ */
+
 #include "scripting/scene_script.h"
 
 #include <cstdio>

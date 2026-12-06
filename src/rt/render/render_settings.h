@@ -1,3 +1,9 @@
+/**
+ * @file render_settings.h
+ * @brief Render options set once from the command line (samples per pixel, width, denoising) and
+ *        read by the camera, so scenes don't need to know about them.
+ */
+
 #pragma once
 
 namespace rt

@@ -1,3 +1,9 @@
+/**
+ * @file denoise.h
+ * @brief Declares denoise_image, which denoises a linear HDR image in place with Intel Open Image
+ *        Denoise, using albedo and normal guides to keep edges and textures sharp.
+ */
+
 #pragma once
 
 #include <vector>

@@ -1,3 +1,9 @@
+/**
+ * @file scene_script.h
+ * @brief Interface for Lua scene scripts: load_scene runs a script and returns its world, lights
+ *        and camera; render_scene also renders it to the output directory.
+ */
+
 #pragma once
 
 #include <filesystem>

@@ -1,3 +1,11 @@
+/**
+ * @file camera.h
+ * @brief Camera and path tracer. Generates stratified, depth-of-field camera rays, traces paths
+ *        with Russian roulette and multiple importance sampling of the lights, and renders rows in
+ *        parallel with OpenMP. Applies the command-line overrides, then saves (and optionally
+ *        denoises) the image.
+ */
+
 #pragma once
 
 #include <iostream>

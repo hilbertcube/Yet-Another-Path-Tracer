@@ -1,3 +1,10 @@
+/**
+ * @file load_obj_by_material.h
+ * @brief OBJ loader that gives each usemtl group the material the scene picks for its name,
+ *        ignoring the file's .mtl. Keeps texture coordinates and vertex normals, and splits
+ *        polygons into triangle fans.
+ */
+
 #pragma once
 
 #include <cstdio>

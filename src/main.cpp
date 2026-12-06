@@ -1,3 +1,10 @@
+/**
+ * @file main.cpp
+ * @brief Command-line entry point. Parses the scene script path, the optional output directory and
+ *        the --spp, --width and --denoise overrides, then loads and renders the scene and reports
+ *        the total time.
+ */
+
 #include <cstdlib>
 #include <exception>
 #include <filesystem>

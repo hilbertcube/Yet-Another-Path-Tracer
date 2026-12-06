@@ -1,3 +1,10 @@
+/**
+ * @file binding.h
+ * @brief Shared declarations for the Lua bindings (sol2): the handles scripts hold for textures,
+ *        materials, shapes and skies, the scene being built, and the settings reader that checks a
+ *        script's tables and reports mistakes.
+ */
+
 #pragma once
 
 #include <set>

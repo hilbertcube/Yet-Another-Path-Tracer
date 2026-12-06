@@ -1,3 +1,9 @@
+/**
+ * @file sky.h
+ * @brief Equirectangular sky image (usually .hdr) seen by rays that escape the scene, bilinearly
+ *        filtered, with strength, rotation and a radiance clip. It is not sampled as a light.
+ */
+
 #pragma once
 
 #include <algorithm>

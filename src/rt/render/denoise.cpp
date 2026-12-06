@@ -1,3 +1,10 @@
+/**
+ * @file denoise.cpp
+ * @brief Wrapper around Intel Open Image Denoise that cleans the framebuffer with the albedo and
+ *        normal guides. Built as a stub that reports the denoiser is unavailable when the library
+ *        is missing.
+ */
+
 #include "rt/render/denoise.h"
 
 #include <cmath>
