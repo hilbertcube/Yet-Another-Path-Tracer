@@ -1,3 +1,8 @@
+/**
+ * @file functions.h
+ * @brief Small scalar math helpers: degree and radian conversion and percentages.
+ */
+
 #pragma once
 
 #include "rt/util/def.h"

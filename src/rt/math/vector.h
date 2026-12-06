@@ -1,3 +1,9 @@
+/**
+ * @file vector.h
+ * @brief Fixed-size math vector template Vector<T, N> with arithmetic, dot and cross products,
+ *        length and random construction. Its 3D float form serves as point, direction and color.
+ */
+
 #pragma once
 
 #include <array>

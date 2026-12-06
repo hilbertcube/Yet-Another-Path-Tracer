@@ -1,3 +1,9 @@
+/**
+ * @file vec_functions.h
+ * @brief Free functions on vectors: safe normalization, random directions on the sphere, in the
+ *        disk and cosine-weighted, reflection and refraction.
+ */
+
 #pragma once
 
 #include <cmath>

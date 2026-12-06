@@ -1,3 +1,9 @@
+/**
+ * @file ONB.h
+ * @brief Orthonormal basis built around a single direction, with the branchless construction of
+ *        Duff et al. Turns directions sampled around +z into world space.
+ */
+
 #pragma once
 
 #include <cmath>

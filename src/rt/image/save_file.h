@@ -1,3 +1,10 @@
+/**
+ * @file save_file.h
+ * @brief Writes the rendered framebuffer to disk with stb_image_write. Gamma-corrects and clamps
+ *        each pixel, replaces NaN samples with zero, and picks PNG, JPEG, BMP or TGA from the file
+ *        extension.
+ */
+
 #pragma once
 #include <vector>
 #include <algorithm>

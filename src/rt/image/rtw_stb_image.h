@@ -1,3 +1,10 @@
+/**
+ * @file rtw_stb_image.h
+ * @brief Image file loader built on stb_image. Searches $RTW_IMAGES, the current directory and
+ *        images/ in parent directories, and keeps both linear float texels (for HDR and textures)
+ *        and a byte copy for masks.
+ */
+
 #pragma once
 
 #include "stb/stb_image.h"

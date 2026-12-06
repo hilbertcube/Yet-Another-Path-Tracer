@@ -1,3 +1,9 @@
+/**
+ * @file timer.h
+ * @brief Timing utilities: a monotonic Stopwatch, a ScopedTimer that prints how long a block took,
+ *        and formatting of durations in readable units or as a clock.
+ */
+
 #pragma once
 
 #include <chrono>

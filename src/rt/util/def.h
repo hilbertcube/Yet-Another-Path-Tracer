@@ -1,3 +1,9 @@
+/**
+ * @file def.h
+ * @brief Common definitions: the FORCE_INLINE macro and the std names (shared_ptr, make_shared,
+ *        sqrt...) brought into namespace rt.
+ */
+
 #pragma once
 
 #include <cmath>

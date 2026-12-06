@@ -1,3 +1,9 @@
+/**
+ * @file interval.h
+ * @brief Real interval [min, max] with containment, clamping, expansion and the empty and universe
+ *        intervals. Used for ray t ranges and as the axes of bounding boxes.
+ */
+
 #pragma once
 #include <cassert>
 

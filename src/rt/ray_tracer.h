@@ -1,3 +1,9 @@
+/**
+ * @file ray_tracer.h
+ * @brief Umbrella header that pulls in everything a scene needs: utilities, math, geometry,
+ *        acceleration, materials and the camera. Includes are written relative to src/.
+ */
+
 #pragma once
 
 #include <cmath>
@@ -6,8 +12,6 @@
 #include <limits>
 #include <memory>
 #include <stdint.h>
-
-// Umbrella header: everything a scene needs. Includes are written from src/.
 
 // Utilities
 #include "rt/util/def.h"

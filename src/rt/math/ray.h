@@ -1,3 +1,8 @@
+/**
+ * @file ray.h
+ * @brief Ray P(t) = origin + t * direction, carrying the time it was cast at for motion blur.
+ */
+
 #pragma once
 
 #include "rt/math/vector.h"

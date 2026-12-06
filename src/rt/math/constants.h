@@ -1,3 +1,8 @@
+/**
+ * @file constants.h
+ * @brief Math constants shared by the renderer: PI (float and double) and INF.
+ */
+
 #pragma once
 
 #include <limits>

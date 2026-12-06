@@ -1,3 +1,10 @@
+/**
+ * @file random.h
+ * @brief Per-thread XorShift32 random generator and the helpers built on it. Scenes are built from
+ *        a fixed seed so they come out the same every run; the camera reseeds each image row so the
+ *        noise doesn't depend on thread scheduling.
+ */
+
 #pragma once
 
 #include <chrono>

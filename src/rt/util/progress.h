@@ -1,3 +1,9 @@
+/**
+ * @file progress.h
+ * @brief Thread-safe progress bar with elapsed and remaining time. Redraws in place on a terminal
+ *        and logs every 10% otherwise, without ever making a worker thread wait.
+ */
+
 #pragma once
 
 #include <atomic>

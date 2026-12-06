@@ -1,3 +1,8 @@
+/**
+ * @file color.h
+ * @brief Color helpers for output: converts a linear color component to gamma 2 for display.
+ */
+
 #pragma once
 
 #include "rt/math/vector.h"

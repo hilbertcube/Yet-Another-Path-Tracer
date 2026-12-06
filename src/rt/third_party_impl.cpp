@@ -1,5 +1,9 @@
-// stb and tinyobjloader are single-header libraries: exactly one source file defines their
-// IMPLEMENTATION macro to compile their code, and every other file only sees the declarations.
+/**
+ * @file third_party_impl.cpp
+ * @brief Compiles the single-header libraries stb_image, stb_image_write and tinyobjloader. Exactly
+ *        one source file defines their IMPLEMENTATION macros; every other file only sees the
+ *        declarations.
+ */
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_FAILURE_USERMSG
