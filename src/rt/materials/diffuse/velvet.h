@@ -1,3 +1,9 @@
+/**
+ * @file velvet.h
+ * @brief Cloth material for velvet or satin: diffuse scattering whose color shifts toward a sheen
+ *        color at grazing angles, where standing fibers catch the light.
+ */
+
 #pragma once
 
 #include <cmath>

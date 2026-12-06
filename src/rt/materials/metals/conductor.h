@@ -1,3 +1,10 @@
+/**
+ * @file conductor.h
+ * @brief Physically based metal with GGX microfacet roughness and Schlick Fresnel, whose color
+ *        whitens toward grazing angles. Rough metals are sampled by pdf so lights are sampled
+ *        directly; roughness 0 is a perfect mirror.
+ */
+
 #pragma once
 
 #include "rt/materials/common/fresnel.h"

@@ -1,3 +1,9 @@
+/**
+ * @file lambertian.h
+ * @brief Lambertian (ideal diffuse) material: scatters with a cosine-weighted pdf and an albedo
+ *        that can be any texture.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"

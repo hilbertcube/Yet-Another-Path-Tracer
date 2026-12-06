@@ -1,3 +1,10 @@
+/**
+ * @file anisotropic_ggx.h
+ * @brief Anisotropic GGX microfacet model for brushed metal: the stretched distribution, its Smith
+ *        masking term, a tangent frame whose grooves run around an axis, and the pdf that samples
+ *        reflection directions from it.
+ */
+
 #pragma once
 
 #include <cmath>

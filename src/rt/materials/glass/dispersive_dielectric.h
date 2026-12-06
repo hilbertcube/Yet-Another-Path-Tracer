@@ -1,3 +1,10 @@
+/**
+ * @file dispersive_dielectric.h
+ * @brief Dispersive glass whose refractive index differs for red, green and blue, splitting light
+ *        into colors like a prism. Each path follows one color channel, kept in the ray's time, so
+ *        it cannot be combined with motion blur.
+ */
+
 #pragma once
 
 #include <algorithm>

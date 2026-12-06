@@ -1,3 +1,10 @@
+/**
+ * @file tinted_dielectric.h
+ * @brief Colored glass that absorbs light as it travels through (Beer-Lambert), so thick parts look
+ *        darker and more saturated than thin ones. The tint is the color white light has after a
+ *        given distance.
+ */
+
 #pragma once
 
 #include <cmath>

@@ -1,6 +1,10 @@
-#pragma once
+/**
+ * @file materials.h
+ * @brief Convenience header that includes every material, one per header. Include a single
+ *        material's header when that is all a file needs.
+ */
 
-// Every material, one per header. Include a single one when that is all a file needs.
+#pragma once
 
 #include "rt/materials/material.h"
 

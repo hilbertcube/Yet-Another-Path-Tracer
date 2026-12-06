@@ -1,3 +1,10 @@
+/**
+ * @file bumped.h
+ * @brief Bump mapping that wraps another material: tilts the shading normal along the slope of a
+ *        Perlin noise height field before shading. Gives hammered metal, orange peel or rough stone
+ *        without extra geometry.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"

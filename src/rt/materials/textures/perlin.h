@@ -1,3 +1,9 @@
+/**
+ * @file perlin.h
+ * @brief Perlin gradient noise with trilinear smoothing, and turbulence (several octaves summed)
+ *        for procedural textures such as marble.
+ */
+
 #pragma once
 #include "rt/math/vector.h"
 #include "rt/math/random.h"

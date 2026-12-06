@@ -1,3 +1,10 @@
+/**
+ * @file material.h
+ * @brief Base class for all materials: scatter, emission, the scattering pdf for MIS, and cut-out
+ *        masks. Also defines scatter_record, which holds the attenuation and either a specular ray
+ *        or a pdf built in place without heap allocation.
+ */
+
 #pragma once
 
 #include <cstddef>

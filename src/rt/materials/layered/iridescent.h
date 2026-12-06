@@ -1,3 +1,10 @@
+/**
+ * @file iridescent.h
+ * @brief Thin-film interference over a pearly base, like mother of pearl, oil on water or a soap
+ *        film. The film's thickness and refractive index set which wavelengths are reinforced, so
+ *        the color shifts with the viewing angle.
+ */
+
 #pragma once
 
 #include <cmath>

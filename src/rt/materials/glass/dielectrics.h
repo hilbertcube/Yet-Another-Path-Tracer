@@ -1,3 +1,10 @@
+/**
+ * @file dielectrics.h
+ * @brief Clear glass (dielectric) material. Each ray either reflects or refracts by Snell's law,
+ *        with Schlick's Fresnel approximation choosing between them and total internal reflection
+ *        past the critical angle.
+ */
+
 #pragma once
 
 #include <cmath>

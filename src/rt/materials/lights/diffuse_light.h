@@ -1,3 +1,9 @@
+/**
+ * @file diffuse_light.h
+ * @brief Emissive material for area lights: one-sided, emitting a texture's color from the front
+ *        face only, and scattering no light.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"

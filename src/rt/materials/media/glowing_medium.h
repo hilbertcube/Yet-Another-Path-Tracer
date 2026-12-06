@@ -1,3 +1,9 @@
+/**
+ * @file glowing_medium.h
+ * @brief Isotropic phase function that also emits light where the medium scatters, for fire, embers
+ *        or a lamp's haze. A denser or thicker constant_medium glows brighter.
+ */
+
 #pragma once
 
 #include "rt/materials/media/isotropic.h"

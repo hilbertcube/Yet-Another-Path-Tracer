@@ -1,3 +1,10 @@
+/**
+ * @file texture.h
+ * @brief Textures that give a color at a hit point: solid color, 3D checker, image (by u, v), tiled
+ *        image and Perlin marble noise. Each reports whether it needs (u, v), so hits can skip
+ *        computing them.
+ */
+
 #pragma once
 #include "rt/util/def.h"
 #include "rt/image/rtw_stb_image.h"

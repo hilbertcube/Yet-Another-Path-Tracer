@@ -1,3 +1,10 @@
+/**
+ * @file oren_nayar.h
+ * @brief Oren-Nayar rough diffuse material for clay, plaster, sand or the moon. Models a surface of
+ *        tiny facets, so it looks flatter than Lambertian and brightens toward its edges; sigma 0
+ *        is Lambertian.
+ */
+
 #pragma once
 
 #include <cmath>

@@ -1,3 +1,10 @@
+/**
+ * @file brushed_metal.h
+ * @brief Brushed metal: a conductor with anisotropic GGX roughness, smooth along fine parallel
+ *        grooves and rougher across them, so highlights stretch into streaks. The grooves run
+ *        around an axis, forming rings on turned objects.
+ */
+
 #pragma once
 
 #include <cmath>

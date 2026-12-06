@@ -1,3 +1,9 @@
+/**
+ * @file isotropic.h
+ * @brief Isotropic phase function for participating media: scatters uniformly in every direction
+ *        with a textured albedo. Used as the material of a constant_medium.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"

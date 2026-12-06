@@ -1,3 +1,10 @@
+/**
+ * @file coated.h
+ * @brief Diffuse base under a clear glossy coat, for plastic, ceramic, glaze or paint. The coat
+ *        reflects specularly with Schlick's Fresnel probability; otherwise the light reaches the
+ *        diffuse base, which still gets direct light sampling.
+ */
+
 #pragma once
 
 #include <cmath>

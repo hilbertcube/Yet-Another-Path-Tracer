@@ -1,3 +1,10 @@
+/**
+ * @file rough_dielectric.h
+ * @brief Frosted glass: reflects or refracts about a microfacet normal sampled from the GGX
+ *        distribution, so both reflections and transmission are blurred. Roughness 0 is clear
+ *        glass.
+ */
+
 #pragma once
 
 #include <cmath>

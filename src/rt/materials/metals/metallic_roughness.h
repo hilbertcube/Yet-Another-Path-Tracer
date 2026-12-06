@@ -1,3 +1,9 @@
+/**
+ * @file metallic_roughness.h
+ * @brief PBR metallic-roughness material driven by base color, metallic and roughness texture maps.
+ *        Metallic texels shade as a GGX conductor tinted by the base color, the rest as diffuse.
+ */
+
 #pragma once
 
 #include <cmath>

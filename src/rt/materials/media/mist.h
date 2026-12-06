@@ -1,3 +1,9 @@
+/**
+ * @file mist.h
+ * @brief Henyey-Greenstein phase function for media that scatter mostly forward or backward, such
+ *        as mist, clouds, smoke and steam. With g > 0 the medium glows when lit from behind.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"

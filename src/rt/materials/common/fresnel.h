@@ -1,3 +1,10 @@
+/**
+ * @file fresnel.h
+ * @brief Fresnel helpers shared by the glass materials: the angular term of Schlick's
+ *        approximation, and the ray that reflects or refracts at a dielectric surface (always
+ *        reflecting past the critical angle).
+ */
+
 #pragma once
 
 #include <cmath>

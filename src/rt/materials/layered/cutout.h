@@ -1,3 +1,10 @@
+/**
+ * @file cutout.h
+ * @brief Wraps another material with holes cut by an alpha (or grey opacity) mask, for leaf and
+ *        twig cards. Textured mesh triangles report no hit where the mask is below the threshold,
+ *        so rays pass through the gaps.
+ */
+
 #pragma once
 
 #include <algorithm>

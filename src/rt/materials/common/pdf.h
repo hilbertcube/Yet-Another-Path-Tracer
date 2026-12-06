@@ -1,3 +1,10 @@
+/**
+ * @file pdf.h
+ * @brief Probability density functions over directions, used for importance sampling: uniform
+ *        sphere, cosine-weighted hemisphere, GGX microfacet reflection and Henyey-Greenstein phase.
+ *        Also the GGX distribution and masking functions the rough materials share.
+ */
+
 #pragma once
 
 #include <cmath>

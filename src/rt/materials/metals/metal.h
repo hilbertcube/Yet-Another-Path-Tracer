@@ -1,3 +1,9 @@
+/**
+ * @file metal.h
+ * @brief Simple metal from Ray Tracing in One Weekend: a mirror reflection with an optional random
+ *        fuzz, absorbing rays fuzzed below the surface.
+ */
+
 #pragma once
 
 #include "rt/materials/material.h"
