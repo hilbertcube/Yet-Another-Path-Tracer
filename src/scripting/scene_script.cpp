@@ -39,7 +39,7 @@ int at_script_line(lua_State* L, sol::optional<const std::exception&>, sol::stri
     return 1;
 }
 
-void set_camera(settings& s, scene_state& scene)
+void set_camera(Settings& s, SceneState& scene)
 {
     rt::Camera& camera = scene.camera;
     // A number, or "width:height"
@@ -74,17 +74,17 @@ void set_camera(settings& s, scene_state& scene)
     }
     if (const sol::object sky = s.get("sky"); sky.valid())
     {
-        if (!sky.is<sky_handle>())
+        if (!sky.is<SkyHandle>())
         {
             fail("camera: \"sky\" should be a sky_image{...}, not " + describe(sky));
         }
-        camera.sky = sky.as<sky_handle&>().sky;
+        camera.sky = sky.as<SkyHandle&>().sky;
     }
 }
 
 } // namespace
 
-void register_scene(sol::state& lua, scene_state& scene)
+void register_scene(sol::state& lua, SceneState& scene)
 {
     // add(shape, ...): put shapes in the scene; returns them
     lua.set_function(
@@ -108,7 +108,7 @@ void register_scene(sol::state& lua, scene_state& scene)
     lua.set_function("light",
                      [&scene](const sol::object& value, sol::optional<int> weight)
                      {
-                         shape_handle& shape = to_shape(value, "light: the first argument");
+                         ShapeHandle& shape = to_shape(value, "light: the first argument");
                          if (shape.type != "sphere" && shape.type != "quad")
                          {
                              fail("light: the shadow rays can aim at a sphere or a quad, not " +
@@ -119,7 +119,7 @@ void register_scene(sol::state& lua, scene_state& scene)
                      });
 
     define(lua, "camera",
-           [&scene](settings& s)
+           [&scene](Settings& s)
            {
                if (scene.has_camera)
                {
@@ -132,9 +132,9 @@ void register_scene(sol::state& lua, scene_state& scene)
 
     // sky_image{file, strength, rotation_degrees, max_radiance}: an HDR image around the scene
     define(lua, "sky_image",
-           [](settings& s)
+           [](Settings& s)
            {
-               return sky_handle{make_shared<rt::sky_image>(
+               return SkyHandle{make_shared<rt::SkyImage>(
                    s.string("file"), s.number("strength", 1.0f), s.number("rotation_degrees", 0.0f),
                    s.number("max_radiance", std::numeric_limits<float>::infinity()))};
            });
@@ -162,13 +162,13 @@ void register_scene(sol::state& lua, scene_state& scene)
 
 } // namespace bindings
 
-scene_description load_scene(const std::filesystem::path& file)
+SceneDescription load_scene(const std::filesystem::path& file)
 {
     if (!std::filesystem::is_regular_file(file))
     {
         throw std::runtime_error("no scene script " + file.string());
     }
-    bindings::scene_state scene;
+    bindings::SceneState scene;
     {
         sol::state lua;
         lua.open_libraries();
@@ -223,8 +223,8 @@ scene_description load_scene(const std::filesystem::path& file)
     {
         throw std::runtime_error(file.string() + ": the script adds nothing to the scene");
     }
-    scene_description result;
-    result.world  = rt::hittable_list(rt::make_shared<rt::bvh_node>(scene.world));
+    SceneDescription result;
+    result.world  = rt::HittableList(rt::make_shared<rt::BvhNode>(scene.world));
     result.lights = std::move(scene.lights);
     result.camera = scene.camera;
     result.output = scene.output.empty() ? file.stem().string() + ".png" : scene.output;
@@ -233,7 +233,7 @@ scene_description load_scene(const std::filesystem::path& file)
 
 void render_scene(const std::filesystem::path& file, const std::filesystem::path& output_directory)
 {
-    scene_description scene  = load_scene(file);
+    SceneDescription scene   = load_scene(file);
     scene.camera.output_path = output_directory / scene.output;
     if (scene.lights.empty())
     {

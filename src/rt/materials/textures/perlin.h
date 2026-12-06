@@ -10,10 +10,10 @@
 
 namespace rt
 {
-class perlin
+class Perlin
 {
 public:
-    perlin()
+    Perlin()
     {
         for (int i = 0; i < point_count; i++)
         {
@@ -24,7 +24,7 @@ public:
         generate_permutation(permutation_z);
     }
 
-    ~perlin() {}
+    ~Perlin() {}
 
     // linearly interpolate to smooth out texture
     float noise_smooth(const point3f& point) const

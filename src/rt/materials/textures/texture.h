@@ -12,12 +12,12 @@
 
 namespace rt
 {
-class texture
+class Texture
 {
 public:
-    texture() {}
+    Texture() {}
 
-    virtual ~texture() = default;
+    virtual ~Texture() = default;
 
     virtual color value(float u, float v, const point3f& point) const = 0;
 
@@ -26,12 +26,12 @@ public:
     virtual bool needs_uv() const { return true; }
 };
 
-class solid_color : public texture
+class SolidColor : public Texture
 {
 public:
-    solid_color(const color& albedo) : albedo(albedo) {}
+    SolidColor(const color& albedo) : albedo(albedo) {}
 
-    solid_color(float red, float green, float blue) : solid_color(color(red, green, blue)) {}
+    SolidColor(float red, float green, float blue) : SolidColor(color(red, green, blue)) {}
 
     color value(float u, float v, const point3f& point) const override { return albedo; }
 
@@ -41,17 +41,17 @@ private:
     color albedo;
 };
 
-class checker_texture : public texture
+class CheckerTexture : public Texture
 {
 public:
-    checker_texture(float scale, shared_ptr<texture> even, shared_ptr<texture> odd)
+    CheckerTexture(float scale, shared_ptr<Texture> even, shared_ptr<Texture> odd)
         : inverse_scale(1.0f / scale), even(even), odd(odd)
     {
     }
 
-    checker_texture(float scale, const color& even_color, const color& odd_color)
-        : checker_texture(scale, make_shared<solid_color>(even_color),
-                          make_shared<solid_color>(odd_color))
+    CheckerTexture(float scale, const color& even_color, const color& odd_color)
+        : CheckerTexture(scale, make_shared<SolidColor>(even_color),
+                         make_shared<SolidColor>(odd_color))
     {
     }
 
@@ -70,13 +70,13 @@ public:
 
 private:
     float inverse_scale;
-    shared_ptr<texture> even, odd;
+    shared_ptr<Texture> even, odd;
 };
 
-class image_texture : public texture
+class ImageTexture : public Texture
 {
 public:
-    image_texture(const char* filename) : image(filename) {}
+    ImageTexture(const char* filename) : image(filename) {}
 
     color value(float u, float v, const point3f& point) const override
     {
@@ -86,8 +86,8 @@ public:
             return color(0, 1, 1);
         }
 
-        u = interval(0, 1).clamp(u);
-        v = 1.0f - interval(0, 1).clamp(v);
+        u = Interval(0, 1).clamp(u);
+        v = 1.0f - Interval(0, 1).clamp(v);
 
         auto column      = static_cast<int>(u * image.width());
         auto row         = static_cast<int>(v * image.height());
@@ -97,14 +97,14 @@ public:
     }
 
 private:
-    rtw_image image;
+    RtwImage image;
 };
 
 // Repeats another texture `repeats_u` by `repeats_v` times over the (u, v) square
-class tiled_texture : public texture
+class TiledTexture : public Texture
 {
 public:
-    tiled_texture(shared_ptr<texture> tile, float repeats_u, float repeats_v)
+    TiledTexture(shared_ptr<Texture> tile, float repeats_u, float repeats_v)
         : tile(tile), repeats_u(repeats_u), repeats_v(repeats_v)
     {
     }
@@ -119,17 +119,17 @@ public:
     bool needs_uv() const override { return true; }
 
 private:
-    shared_ptr<texture> tile;
+    shared_ptr<Texture> tile;
     float repeats_u, repeats_v;
 };
 
-class noise_texture : public texture
+class NoiseTexture : public Texture
 {
 public:
     // `scale` sets the stripes along z. `frequency` scales space for the noise that wobbles
     // them, so its features are 1 / frequency units across: the default 1 suits objects a few
     // units across, and a hundred-unit object wants about 0.05.
-    noise_texture(float scale, float frequency = 1.0f) : scale(scale), frequency(frequency) {}
+    NoiseTexture(float scale, float frequency = 1.0f) : scale(scale), frequency(frequency) {}
 
     color value(float u, float v, const point3f& point) const override
     {
@@ -141,7 +141,7 @@ public:
     bool needs_uv() const override { return false; }
 
 private:
-    perlin noise;
+    Perlin noise;
     float scale;
     float frequency;
 };

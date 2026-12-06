@@ -2,7 +2,7 @@
  * @file hittable.h
  * @brief Base interface for everything a ray can hit: closest hit, any-hit occlusion for shadow
  *        rays, bounding box, and light sampling (pdf_value and random). Also defines the hit
- *        record, and the translate and rotate_y wrappers that move another hittable.
+ *        record, and the Translate and RotateY wrappers that move another hittable.
  */
 
 #pragma once
@@ -15,9 +15,9 @@
 
 namespace rt
 {
-class material;
+class Material;
 
-class hit_record
+class HitRecord
 {
 public:
     point3f point;
@@ -25,34 +25,34 @@ public:
     float t;
     float u, v;
     bool front_face;
-    const material* surface_material = nullptr; // Non-owning: objects keep their material alive
+    const Material* surface_material = nullptr; // Non-owning: objects keep their material alive
 
     // Orients the normal against the ray (and sets front_face); outward_normal must be unit length
-    void set_face_normal(const ray& incoming, const vec3f& outward_normal)
+    void set_face_normal(const Ray& incoming, const vec3f& outward_normal)
     {
         front_face = (dot(incoming.direction(), outward_normal) < 0);
         normal     = front_face ? outward_normal : -outward_normal;
     }
 };
 
-class hittable
+class Hittable
 {
 protected:
-    hittable() {}
+    Hittable() {}
 
 public:
-    virtual ~hittable() = default;
+    virtual ~Hittable() = default;
 
-    virtual bool hit(const ray& incoming, interval t_range, hit_record& record) const = 0;
+    virtual bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const = 0;
 
     /*
      * Whether anything blocks the ray within t_range, for shadow rays. Unlike hit() it may stop
      * at the first hit it finds rather than the closest, and it reports no details. Overridden
-     * where that saves work (bvh_node, hittable_list and the transforms that wrap them).
+     * where that saves work (BvhNode, HittableList and the transforms that wrap them).
      */
-    virtual bool occluded(const ray& incoming, interval t_range) const
+    virtual bool occluded(const Ray& incoming, Interval t_range) const
     {
-        hit_record record;
+        HitRecord record;
         return hit(incoming, t_range, record);
     }
 
@@ -66,18 +66,18 @@ public:
     virtual vec3f random(const point3f& origin) const { return vec3f(1, 0, 0); }
 };
 
-class translate : public hittable
+class Translate : public Hittable
 {
 public:
-    translate(shared_ptr<hittable> object, const vec3f& offset) : object(object), offset(offset)
+    Translate(shared_ptr<Hittable> object, const vec3f& offset) : object(object), offset(offset)
     {
         bounds = object->bounding_box() + offset;
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         // Move the ray backwards by the offset
-        ray offset_ray(incoming.origin() - offset, incoming.direction(), incoming.time());
+        Ray offset_ray(incoming.origin() - offset, incoming.direction(), incoming.time());
 
         if (!object->hit(offset_ray, t_range, record))
         {
@@ -90,24 +90,24 @@ public:
         return true;
     }
 
-    bool occluded(const ray& incoming, interval t_range) const override
+    bool occluded(const Ray& incoming, Interval t_range) const override
     {
         return object->occluded(
-            ray(incoming.origin() - offset, incoming.direction(), incoming.time()), t_range);
+            Ray(incoming.origin() - offset, incoming.direction(), incoming.time()), t_range);
     }
 
     AABB bounding_box() const override { return bounds; }
 
 private:
-    shared_ptr<hittable> object;
+    shared_ptr<Hittable> object;
     vec3f offset;
     AABB bounds;
 };
 
-class rotate_y : public hittable
+class RotateY : public Hittable
 {
 public:
-    rotate_y(shared_ptr<hittable> object, float angle_degrees) : object(object)
+    RotateY(shared_ptr<Hittable> object, float angle_degrees) : object(object)
     {
         float radians = degrees_to_radians(angle_degrees);
         sin_theta     = std::sin(radians);
@@ -145,12 +145,12 @@ public:
 
     // avoid annoying type cast warning
     template <typename T>
-    rotate_y(std::shared_ptr<hittable> object, T angle_degrees)
-        : rotate_y(object, static_cast<float>(angle_degrees))
+    RotateY(std::shared_ptr<Hittable> object, T angle_degrees)
+        : RotateY(object, static_cast<float>(angle_degrees))
     {
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         if (!object->hit(to_object_space(incoming), t_range, record))
         {
@@ -169,7 +169,7 @@ public:
         return true;
     }
 
-    bool occluded(const ray& incoming, interval t_range) const override
+    bool occluded(const Ray& incoming, Interval t_range) const override
     {
         return object->occluded(to_object_space(incoming), t_range);
     }
@@ -178,7 +178,7 @@ public:
 
 private:
     // Transform the ray from world space to object space
-    ray to_object_space(const ray& incoming) const
+    Ray to_object_space(const Ray& incoming) const
     {
         auto origin =
             point3f((cos_theta * incoming.origin().x()) - (sin_theta * incoming.origin().z()),
@@ -190,10 +190,10 @@ private:
                   incoming.direction().y(),
                   (sin_theta * incoming.direction().x()) + (cos_theta * incoming.direction().z()));
 
-        return ray(origin, direction, incoming.time());
+        return Ray(origin, direction, incoming.time());
     }
 
-    shared_ptr<hittable> object;
+    shared_ptr<Hittable> object;
     float sin_theta;
     float cos_theta;
     AABB bounds;

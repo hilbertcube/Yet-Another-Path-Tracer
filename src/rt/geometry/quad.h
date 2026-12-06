@@ -12,12 +12,12 @@
 
 namespace rt
 {
-class quad : public hittable
+class Quad : public Hittable
 {
 public:
     // Parallelogram spanned by edge_u and edge_v starting at `corner`
-    quad(const point3f& corner, const vec3f& edge_u, const vec3f& edge_v,
-         shared_ptr<material> surface_material)
+    Quad(const point3f& corner, const vec3f& edge_u, const vec3f& edge_v,
+         shared_ptr<Material> surface_material)
         : corner(corner), edge_u(edge_u), edge_v(edge_v), surface_material(surface_material)
     {
         auto plane_normal = cross(edge_u, edge_v);
@@ -46,7 +46,7 @@ public:
 
     AABB bounding_box() const override { return bounds; }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         float denominator = dot(normal, incoming.direction());
 
@@ -79,9 +79,9 @@ public:
         return true;
     }
 
-    bool is_interior(float alpha, float beta, hit_record& record) const
+    bool is_interior(float alpha, float beta, HitRecord& record) const
     {
-        interval unit_interval = interval(0, 1);
+        Interval unit_interval = Interval(0, 1);
         // True if (alpha, beta) lies inside the quad; sets the hit's (u, v) when it does
 
         if (!unit_interval.contains(alpha) || !unit_interval.contains(beta))
@@ -107,7 +107,7 @@ public:
         }
 
         const float t = (plane_offset - dot(normal, origin)) / denominator;
-        if (!interval(0.001f, INF).contains(t))
+        if (!Interval(0.001f, INF).contains(t))
         {
             return 0.0f;
         }
@@ -135,17 +135,17 @@ private:
     point3f corner;
     vec3f edge_u, edge_v;
     vec3f alpha_axis, beta_axis; // project a corner-relative point onto plane coordinates
-    shared_ptr<material> surface_material;
+    shared_ptr<Material> surface_material;
     AABB bounds;
     vec3f normal;
     float plane_offset;
     float area;
 };
 
-inline shared_ptr<hittable_list> box(const point3f& corner_a, const point3f& corner_b,
-                                     shared_ptr<material> surface_material)
+inline shared_ptr<HittableList> box(const point3f& corner_a, const point3f& corner_b,
+                                    shared_ptr<Material> surface_material)
 {
-    auto sides = make_shared<hittable_list>();
+    auto sides = make_shared<HittableList>();
 
     auto min = point3f(std::fmin(corner_a.x(), corner_b.x()), std::fmin(corner_a.y(), corner_b.y()),
                        std::fmin(corner_a.z(), corner_b.z()));
@@ -156,17 +156,17 @@ inline shared_ptr<hittable_list> box(const point3f& corner_a, const point3f& cor
     auto size_y = vec3f(0, max.y() - min.y(), 0);
     auto size_z = vec3f(0, 0, max.z() - min.z());
 
-    sides->add(make_shared<quad>(point3f(min.x(), min.y(), max.z()), size_x, size_y,
+    sides->add(make_shared<Quad>(point3f(min.x(), min.y(), max.z()), size_x, size_y,
                                  surface_material)); // front
-    sides->add(make_shared<quad>(point3f(max.x(), min.y(), max.z()), -size_z, size_y,
+    sides->add(make_shared<Quad>(point3f(max.x(), min.y(), max.z()), -size_z, size_y,
                                  surface_material)); // right
-    sides->add(make_shared<quad>(point3f(max.x(), min.y(), min.z()), -size_x, size_y,
+    sides->add(make_shared<Quad>(point3f(max.x(), min.y(), min.z()), -size_x, size_y,
                                  surface_material)); // back
-    sides->add(make_shared<quad>(point3f(min.x(), min.y(), min.z()), size_z, size_y,
+    sides->add(make_shared<Quad>(point3f(min.x(), min.y(), min.z()), size_z, size_y,
                                  surface_material)); // left
-    sides->add(make_shared<quad>(point3f(min.x(), max.y(), max.z()), size_x, -size_z,
+    sides->add(make_shared<Quad>(point3f(min.x(), max.y(), max.z()), size_x, -size_z,
                                  surface_material)); // top
-    sides->add(make_shared<quad>(point3f(min.x(), min.y(), min.z()), size_x, size_z,
+    sides->add(make_shared<Quad>(point3f(min.x(), min.y(), min.z()), size_x, size_z,
                                  surface_material)); // bottom
 
     return sides;

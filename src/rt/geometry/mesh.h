@@ -1,6 +1,6 @@
 /**
  * @file mesh.h
- * @brief Triangle meshes: the lean mesh_triangle (Möller–Trumbore) and attributed_triangle with
+ * @brief Triangle meshes: the lean MeshTriangle (Möller–Trumbore) and AttributedTriangle with
  *        texture coordinates and vertex normals. Also loads OBJ files with tinyobjloader, computes
  *        smooth normals with a crease angle, and scales, moves, rotates and places whole meshes.
  */
@@ -21,16 +21,16 @@
 namespace rt
 {
 
-class mesh_triangle : public hittable
+class MeshTriangle : public Hittable
 {
 public:
     point3f vertex0, vertex1, vertex2;
-    shared_ptr<material> surface_material;
+    shared_ptr<Material> surface_material;
 
-    mesh_triangle() {}
+    MeshTriangle() {}
 
-    mesh_triangle(const point3f& vertex_a, const point3f& vertex_b, const point3f& vertex_c,
-                  shared_ptr<material> triangle_material)
+    MeshTriangle(const point3f& vertex_a, const point3f& vertex_b, const point3f& vertex_c,
+                 shared_ptr<Material> triangle_material)
         : vertex0(vertex_a), vertex1(vertex_b), vertex2(vertex_c),
           surface_material(triangle_material)
     {
@@ -38,7 +38,7 @@ public:
 
     // Möller–Trumbore intersection
     // ref: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         const float epsilon = std::numeric_limits<float>::epsilon();
         vec3f edge1         = vertex1 - vertex0;
@@ -77,12 +77,12 @@ public:
 
     /*
      * Fills `record` for a hit already found at distance t and barycentric coordinates (u, v),
-     * the way hit() would. bvh_node calls it after testing four triangles at once with SSE.
+     * the way hit() would. BvhNode calls it after testing four triangles at once with SSE.
      * Returns false if the triangle has no surface there (a cut-out texel), leaving `record`
      * unchanged.
      */
-    virtual bool complete_hit(const ray& incoming, float t, float barycentric_u,
-                              float barycentric_v, hit_record& record) const
+    virtual bool complete_hit(const Ray& incoming, float t, float barycentric_u,
+                              float barycentric_v, HitRecord& record) const
     {
         record.t     = t;
         record.point = incoming.at(t);
@@ -110,10 +110,10 @@ public:
  * A mesh triangle that also carries texture coordinates and vertex normals, for models that come
  * with them (see load_obj_with_attributes). Both are interpolated across the face, so textured
  * models keep their colors and curved ones shade smoothly. Plain scan meshes keep using the
- * leaner mesh_triangle, whose intersection code is deliberately left as it was; this class
+ * leaner MeshTriangle, whose intersection code is deliberately left as it was; this class
  * repeats the same test because it also needs the barycentric coordinates.
  */
-class attributed_triangle : public mesh_triangle
+class AttributedTriangle : public MeshTriangle
 {
 public:
     float texture_u[3] = {0, 0, 0}; // texture coordinates at the three vertices
@@ -121,14 +121,14 @@ public:
     vec3f normals[3]; // outward unit normals at the vertices, used if has_normals
     bool has_normals = false;
 
-    using mesh_triangle::mesh_triangle;
+    using MeshTriangle::MeshTriangle;
 
     // Möller–Trumbore intersection
     // ref: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
     // On a hit, t is the ray parameter and the hit point is
     // (1 - barycentric_u - barycentric_v) * vertex0 + barycentric_u * vertex1 + barycentric_v *
     // vertex2
-    FORCE_INLINE bool intersect(const ray& incoming, interval t_range, float& t,
+    FORCE_INLINE bool intersect(const Ray& incoming, Interval t_range, float& t,
                                 float& barycentric_u, float& barycentric_v) const
     {
         const float epsilon = std::numeric_limits<float>::epsilon();
@@ -161,7 +161,7 @@ public:
         return t_range.surrounds(t);
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         float t, barycentric_u, barycentric_v;
         if (!intersect(incoming, t_range, t, barycentric_u, barycentric_v))
@@ -178,8 +178,8 @@ public:
         return surface_material->masked_out(u, v);
     }
 
-    bool complete_hit(const ray& incoming, float t, float barycentric_u, float barycentric_v,
-                      hit_record& record) const override
+    bool complete_hit(const Ray& incoming, float t, float barycentric_u, float barycentric_v,
+                      HitRecord& record) const override
     {
         const float weight0 = 1.0f - barycentric_u - barycentric_v;
         float u, v;
@@ -235,14 +235,14 @@ inline void read_obj(const std::string& filename, tinyobj::attrib_t& attrib,
     }
 }
 
-inline shared_ptr<hittable_list> load_obj(const std::string& filename,
-                                          shared_ptr<material> default_material)
+inline shared_ptr<HittableList> load_obj(const std::string& filename,
+                                         shared_ptr<Material> default_material)
 {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     read_obj(filename, attrib, shapes);
 
-    auto mesh = make_shared<hittable_list>();
+    auto mesh = make_shared<HittableList>();
 
     for (const auto& shape : shapes)
     {
@@ -263,8 +263,8 @@ inline shared_ptr<hittable_list> load_obj(const std::string& filename,
             }
             index_offset += face_vertex_count;
 
-            mesh->add(make_shared<mesh_triangle>(vertices[0], vertices[1], vertices[2],
-                                                 default_material));
+            mesh->add(
+                make_shared<MeshTriangle>(vertices[0], vertices[1], vertices[2], default_material));
         }
     }
 
@@ -273,16 +273,16 @@ inline shared_ptr<hittable_list> load_obj(const std::string& filename,
 
 /*
  * Like load_obj, but keeps the model's texture coordinates and vertex normals (see
- * attributed_triangle): with a texture on the material, the model shows its own colors.
+ * AttributedTriangle): with a texture on the material, the model shows its own colors.
  */
-inline shared_ptr<hittable_list> load_obj_with_attributes(const std::string& filename,
-                                                          shared_ptr<material> surface_material)
+inline shared_ptr<HittableList> load_obj_with_attributes(const std::string& filename,
+                                                         shared_ptr<Material> surface_material)
 {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     read_obj(filename, attrib, shapes);
 
-    auto mesh = make_shared<hittable_list>();
+    auto mesh = make_shared<HittableList>();
 
     for (const auto& shape : shapes)
     {
@@ -321,8 +321,8 @@ inline shared_ptr<hittable_list> load_obj_with_attributes(const std::string& fil
             }
             index_offset += face_vertex_count;
 
-            auto triangle = make_shared<attributed_triangle>(vertices[0], vertices[1], vertices[2],
-                                                             surface_material);
+            auto triangle = make_shared<AttributedTriangle>(vertices[0], vertices[1], vertices[2],
+                                                            surface_material);
             for (int vertex = 0; vertex < 3; ++vertex)
             {
                 triangle->texture_u[vertex] = texture_u[vertex];
@@ -343,12 +343,12 @@ inline shared_ptr<hittable_list> load_obj_with_attributes(const std::string& fil
  * stay within `crease_degrees` of the triangle's own, so curved surfaces shade smoothly and sharp
  * edges stay sharp. Vertices are matched by position.
  */
-inline void compute_smooth_normals(hittable_list& mesh, float crease_degrees)
+inline void compute_smooth_normals(HittableList& mesh, float crease_degrees)
 {
-    std::vector<attributed_triangle*> faces;
+    std::vector<AttributedTriangle*> faces;
     for (const auto& object : mesh.objects)
     {
-        auto face = std::dynamic_pointer_cast<attributed_triangle>(object);
+        auto face = std::dynamic_pointer_cast<AttributedTriangle>(object);
         if (face && !face->has_normals)
         {
             faces.push_back(face.get());
@@ -403,9 +403,9 @@ inline void compute_smooth_normals(hittable_list& mesh, float crease_degrees)
  * computed from its geometry (see compute_smooth_normals). Models with only a few thousand
  * triangles, like the teapot, look faceted in reflections without it.
  */
-inline shared_ptr<hittable_list> load_obj_smooth(const std::string& filename,
-                                                 shared_ptr<material> surface_material,
-                                                 float crease_degrees = 45.0f)
+inline shared_ptr<HittableList> load_obj_smooth(const std::string& filename,
+                                                shared_ptr<Material> surface_material,
+                                                float crease_degrees = 45.0f)
 {
     auto mesh = load_obj_with_attributes(filename, surface_material);
     compute_smooth_normals(*mesh, crease_degrees);
@@ -413,11 +413,11 @@ inline shared_ptr<hittable_list> load_obj_smooth(const std::string& filename,
 }
 
 // Uniform scale, then translate
-inline void transform_mesh(hittable_list& mesh, float scale, const vec3f& offset)
+inline void transform_mesh(HittableList& mesh, float scale, const vec3f& offset)
 {
     for (auto& object : mesh.objects)
     {
-        auto face = std::dynamic_pointer_cast<mesh_triangle>(object);
+        auto face = std::dynamic_pointer_cast<MeshTriangle>(object);
         if (face)
         {
             face->vertex0 = scale * face->vertex0 + offset;
@@ -428,11 +428,11 @@ inline void transform_mesh(hittable_list& mesh, float scale, const vec3f& offset
 }
 
 // Per-axis scale, then translate
-inline void transform_mesh(hittable_list& mesh, const vec3f& scale, const vec3f& offset)
+inline void transform_mesh(HittableList& mesh, const vec3f& scale, const vec3f& offset)
 {
     for (auto& object : mesh.objects)
     {
-        auto face = std::dynamic_pointer_cast<mesh_triangle>(object);
+        auto face = std::dynamic_pointer_cast<MeshTriangle>(object);
         if (face)
         {
             face->vertex0 = scale * face->vertex0 + offset;
@@ -441,7 +441,7 @@ inline void transform_mesh(hittable_list& mesh, const vec3f& scale, const vec3f&
         }
 
         // Normals scale by the inverse, so they stay perpendicular to the stretched surface
-        auto attributed = std::dynamic_pointer_cast<attributed_triangle>(object);
+        auto attributed = std::dynamic_pointer_cast<AttributedTriangle>(object);
         if (attributed && attributed->has_normals)
         {
             for (vec3f& normal : attributed->normals)
@@ -455,9 +455,9 @@ inline void transform_mesh(hittable_list& mesh, const vec3f& scale, const vec3f&
 
 /*
  * Rotate every vertex by `degrees` about the coordinate axis `axis` (0 = x, 1 = y, 2 = z),
- * through the origin. Unlike wrapping the mesh in rotate_y, this costs nothing per ray.
+ * through the origin. Unlike wrapping the mesh in RotateY, this costs nothing per ray.
  */
-inline void rotate_mesh(hittable_list& mesh, int axis, float degrees)
+inline void rotate_mesh(HittableList& mesh, int axis, float degrees)
 {
     float radians = degrees_to_radians(degrees);
     float sine    = std::sin(radians);
@@ -475,7 +475,7 @@ inline void rotate_mesh(hittable_list& mesh, int axis, float degrees)
 
     for (auto& object : mesh.objects)
     {
-        auto face = std::dynamic_pointer_cast<mesh_triangle>(object);
+        auto face = std::dynamic_pointer_cast<MeshTriangle>(object);
         if (face)
         {
             rotate(face->vertex0);
@@ -483,7 +483,7 @@ inline void rotate_mesh(hittable_list& mesh, int axis, float degrees)
             rotate(face->vertex2);
         }
 
-        auto attributed = std::dynamic_pointer_cast<attributed_triangle>(object);
+        auto attributed = std::dynamic_pointer_cast<AttributedTriangle>(object);
         if (attributed)
         {
             for (vec3f& normal : attributed->normals)
@@ -498,13 +498,13 @@ inline void rotate_mesh(hittable_list& mesh, int axis, float degrees)
  * Scales the mesh uniformly to `height` along y and moves it so the middle of its base sits at
  * `base_center`, standing models of any units and position on the floor.
  */
-inline void place_mesh(hittable_list& mesh, float height, const point3f& base_center)
+inline void place_mesh(HittableList& mesh, float height, const point3f& base_center)
 {
     point3f min_corner(INF, INF, INF);
     point3f max_corner(-INF, -INF, -INF);
     for (const auto& object : mesh.objects)
     {
-        auto face = std::dynamic_pointer_cast<mesh_triangle>(object);
+        auto face = std::dynamic_pointer_cast<MeshTriangle>(object);
         if (face)
         {
             for (const point3f* vertex : {&face->vertex0, &face->vertex1, &face->vertex2})

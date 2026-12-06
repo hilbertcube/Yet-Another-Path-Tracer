@@ -39,12 +39,12 @@ inline float anisotropic_ggx_masking(float direction_t, float direction_b, float
 }
 
 // A surface frame for anisotropic materials, and the GGX sampling that goes with it
-struct anisotropic_frame
+struct AnisotropicFrame
 {
     vec3f tangent, bitangent, normal;
 
     // The tangent runs around `axis`, as the grooves of a turned and brushed object do
-    anisotropic_frame(const vec3f& normal, const vec3f& axis) : normal(normal)
+    AnisotropicFrame(const vec3f& normal, const vec3f& axis) : normal(normal)
     {
         vec3f around = cross(axis, normal);
         if (around.length_squared() < 1e-6f) // at the poles of the axis
@@ -60,11 +60,11 @@ struct anisotropic_frame
  * The directions a brushed conductor reflects into: pick a microfacet normal from the
  * anisotropic GGX distribution, then mirror the view direction about it.
  */
-class anisotropic_ggx_pdf : public pdf
+class AnisotropicGgxPdf : public Pdf
 {
 public:
-    anisotropic_ggx_pdf(const anisotropic_frame& frame, const vec3f& view, float alpha_t,
-                        float alpha_b)
+    AnisotropicGgxPdf(const AnisotropicFrame& frame, const vec3f& view, float alpha_t,
+                      float alpha_b)
         : frame(frame), view(view), alpha_t(alpha_t), alpha_b(alpha_b)
     {
     }
@@ -106,7 +106,7 @@ public:
     }
 
 private:
-    anisotropic_frame frame;
+    AnisotropicFrame frame;
     vec3f view;
     float alpha_t, alpha_b;
 };

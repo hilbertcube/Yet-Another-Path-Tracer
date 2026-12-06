@@ -17,33 +17,33 @@ namespace rt
 {
 
 // a list of hittable objects
-class hittable_list : public hittable
+class HittableList : public Hittable
 {
 public:
     // an array of pointers to hittable objects
-    std::vector<shared_ptr<hittable>> objects;
+    std::vector<shared_ptr<Hittable>> objects;
 
-    hittable_list() {}
+    HittableList() {}
 
-    hittable_list(shared_ptr<hittable> object) { add(object); }
+    HittableList(shared_ptr<Hittable> object) { add(object); }
 
     void clear() { objects.clear(); }
 
-    void add(shared_ptr<hittable> object)
+    void add(shared_ptr<Hittable> object)
     {
         objects.push_back(object);
         bounds = AABB(bounds, object->bounding_box());
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
-        hit_record candidate;
+        HitRecord candidate;
         bool hit_anything  = false;
         auto closes_so_far = t_range.max;
 
         for (const auto& object : objects)
         {
-            if (object->hit(incoming, interval(t_range.min, closes_so_far), candidate))
+            if (object->hit(incoming, Interval(t_range.min, closes_so_far), candidate))
             {
                 hit_anything  = true;
                 closes_so_far = candidate.t;
@@ -54,7 +54,7 @@ public:
         return hit_anything;
     }
 
-    bool occluded(const ray& incoming, interval t_range) const override
+    bool occluded(const Ray& incoming, Interval t_range) const override
     {
         for (const auto& object : objects)
         {

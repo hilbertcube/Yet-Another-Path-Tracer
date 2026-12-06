@@ -26,16 +26,16 @@ namespace rt
  * the time to record that the weight has been applied. This means the material can't be combined
  * with motion blur.
  */
-class dispersive_dielectric : public material
+class DispersiveDielectric : public Material
 {
 public:
-    dispersive_dielectric(float red_index, float green_index, float blue_index)
+    DispersiveDielectric(float red_index, float green_index, float blue_index)
         : indices{red_index, green_index, blue_index}
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const bool weighted = incoming.time() >= 1.0f;
         const float time    = weighted ? incoming.time() - 1.0f : incoming.time();
@@ -48,10 +48,10 @@ public:
                                            channel == 2 ? 3.0f : 0.0f);
         }
 
-        const ray refracted      = dielectric_ray(incoming, record, indices[channel]);
+        const Ray refracted      = dielectric_ray(incoming, record, indices[channel]);
         scattering.direction_pdf = nullptr;
         scattering.is_specular   = true;
-        scattering.specular_ray  = ray(refracted.origin(), refracted.direction(), time + 1.0f);
+        scattering.specular_ray  = Ray(refracted.origin(), refracted.direction(), time + 1.0f);
         return true;
     }
 

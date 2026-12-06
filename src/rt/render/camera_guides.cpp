@@ -31,7 +31,7 @@ color clamp_unit(const color& value)
  * glass are followed to the first surface that is not one, since that is the detail the
  * denoiser should keep sharp. A few random camera rays are averaged, so edges stay antialiased.
  */
-void Camera::render_guides(const hittable& world, std::vector<color>& albedo,
+void Camera::render_guides(const Hittable& world, std::vector<color>& albedo,
                            std::vector<color>& normal) const
 {
     albedo.assign(framebuffer.size(), color(0, 0, 0));
@@ -47,20 +47,20 @@ void Camera::render_guides(const hittable& world, std::vector<color>& albedo,
             color albedo_sum(0, 0, 0), normal_sum(0, 0, 0);
             for (int sample = 0; sample < GUIDE_SAMPLES; ++sample)
             {
-                ray current = get_ray(i, j);
+                Ray current = get_ray(i, j);
                 color throughput(1, 1, 1);
                 for (int hop = 0; hop <= MAX_SPECULAR_HOP; ++hop)
                 {
-                    hit_record record;
-                    if (!world.hit(current, interval(0.001f, INF), record))
+                    HitRecord record;
+                    if (!world.hit(current, Interval(0.001f, INF), record))
                     {
                         albedo_sum += throughput * clamp_unit(sky ? sky->value(current.direction())
                                                                   : background);
                         break;
                     }
 
-                    const material& surface = *record.surface_material;
-                    scatter_record scattering;
+                    const Material& surface = *record.surface_material;
+                    ScatterRecord scattering;
                     if (!surface.scatter(current, record, scattering))
                     {
                         // A light, or something that absorbs: its own color
@@ -87,7 +87,7 @@ void Camera::render_guides(const hittable& world, std::vector<color>& albedo,
     }
 }
 
-void Camera::denoise_framebuffer(const hittable& world)
+void Camera::denoise_framebuffer(const Hittable& world)
 {
     const auto start = std::chrono::steady_clock::now();
     std::vector<color> albedo, normal;

@@ -21,20 +21,20 @@ namespace rt
  * with fine parallel grooves. Highlights stretch across the grooves into long streaks and bands.
  * The grooves run around `axis`, so with the axis along a turned object they are rings.
  */
-class brushed_metal : public material
+class BrushedMetal : public Material
 {
 public:
     // Roughness (as for conductor) along the grooves, which is small, and across them, which is
     // larger and sets how long the streaks are
-    brushed_metal(const color& reflectance, float roughness_along, float roughness_across,
-                  const vec3f& axis = vec3f(0, 1, 0))
+    BrushedMetal(const color& reflectance, float roughness_along, float roughness_across,
+                 const vec3f& axis = vec3f(0, 1, 0))
         : reflectance(reflectance), alpha_t(std::fmax(0.02f, roughness_along * roughness_along)),
           alpha_b(std::fmax(0.02f, roughness_across * roughness_across)), axis(unit_vector(axis))
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const vec3f view   = -unit_vector(incoming.direction());
         const float cosine = dot(view, record.normal);
@@ -46,14 +46,14 @@ public:
         const float edge         = schlick_fifth_power(cosine);
         scattering.attenuation   = reflectance + edge * (color(1.0f, 1.0f, 1.0f) - reflectance);
         scattering.is_specular   = false;
-        scattering.direction_pdf = scattering.emplace<anisotropic_ggx_pdf>(
-            anisotropic_frame(record.normal, axis), view, alpha_t, alpha_b);
+        scattering.direction_pdf = scattering.emplace<AnisotropicGgxPdf>(
+            AnisotropicFrame(record.normal, axis), view, alpha_t, alpha_b);
         return true;
     }
 
     // The microfacet BRDF times the cosine, without the Fresnel color (that is the attenuation)
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         const vec3f view             = -unit_vector(incoming.direction());
         const vec3f light            = unit_vector(scattered.direction());
@@ -63,7 +63,7 @@ public:
         {
             return 0.0f;
         }
-        const anisotropic_frame frame(record.normal, axis);
+        const AnisotropicFrame frame(record.normal, axis);
         const vec3f half = unit_vector(light + view);
         return anisotropic_ggx_distribution(dot(half, frame.tangent), dot(half, frame.bitangent),
                                             dot(half, frame.normal), alpha_t, alpha_b) *

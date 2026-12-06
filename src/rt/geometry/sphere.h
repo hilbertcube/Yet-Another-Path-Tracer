@@ -20,18 +20,18 @@
 namespace rt
 {
 
-class sphere : public hittable
+class Sphere : public Hittable
 {
 private:
-    ray center;
+    Ray center;
     float radius;
-    shared_ptr<material> surface_material;
+    shared_ptr<Material> surface_material;
     bool needs_uv; // only image textures read (u, v); acos and atan2 are costly
     AABB bounds;
 
 public:
     // Stationary Sphere
-    sphere(const point3f& static_center, float radius, shared_ptr<material> surface_material)
+    Sphere(const point3f& static_center, float radius, shared_ptr<Material> surface_material)
         : center(static_center, vec3f(0, 0, 0)), radius(std::fmax(0, radius)),
           surface_material(surface_material),
           needs_uv(surface_material && surface_material->needs_uv())
@@ -41,8 +41,8 @@ public:
     }
 
     // Moving Sphere
-    sphere(const point3f& center1, const point3f& center2, float radius,
-           shared_ptr<material> surface_material)
+    Sphere(const point3f& center1, const point3f& center2, float radius,
+           shared_ptr<Material> surface_material)
         : center(center1, center2 - center1), radius(std::fmax(0, radius)),
           surface_material(surface_material),
           needs_uv(surface_material && surface_material->needs_uv())
@@ -53,7 +53,7 @@ public:
         bounds = AABB(start_bounds, end_bounds);
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         point3f current_center = center.at(incoming.time());
         vec3f origin_to_center = current_center - incoming.origin();

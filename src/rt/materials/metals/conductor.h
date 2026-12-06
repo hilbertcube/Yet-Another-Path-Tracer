@@ -19,17 +19,17 @@ namespace rt
  * perfect mirror. Rough metals are sampled like diffuse surfaces, so lights are sampled directly
  * and highlights converge much faster than with a fuzzy mirror.
  */
-class conductor : public material
+class Conductor : public Material
 {
 public:
     // roughness in [0, 1]; the GGX width alpha is its square
-    conductor(const color& reflectance, float roughness)
+    Conductor(const color& reflectance, float roughness)
         : reflectance(reflectance), alpha(roughness * roughness)
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const vec3f view   = -unit_vector(incoming.direction());
         const float cosine = dot(view, record.normal);
@@ -45,18 +45,18 @@ public:
         {
             scattering.direction_pdf = nullptr;
             scattering.specular_ray =
-                ray(record.point, reflect(-view, record.normal), incoming.time());
+                Ray(record.point, reflect(-view, record.normal), incoming.time());
         }
         else
         {
-            scattering.direction_pdf = scattering.emplace<ggx_pdf>(record.normal, view, alpha);
+            scattering.direction_pdf = scattering.emplace<GgxPdf>(record.normal, view, alpha);
         }
         return true;
     }
 
     // The microfacet BRDF times the cosine, without the Fresnel color (that is the attenuation)
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         const vec3f view             = -unit_vector(incoming.direction());
         const vec3f light            = unit_vector(scattered.direction());

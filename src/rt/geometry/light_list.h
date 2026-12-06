@@ -20,11 +20,11 @@ namespace rt
  * stored once, so a light of weight 3 costs one test in hit() and pdf_value(), not three as when
  * it was listed three times.
  */
-class light_list : public hittable
+class LightList : public Hittable
 {
 public:
     // A weight of 0 or less leaves the light out: the shadow rays never aim at it
-    void add(shared_ptr<hittable> light, float weight = 1.0f)
+    void add(shared_ptr<Hittable> light, float weight = 1.0f)
     {
         if (weight <= 0.0f)
         {
@@ -38,7 +38,7 @@ public:
     bool empty() const { return entries.empty(); }
 
     // The closest light along the ray
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         bool hit_anything = false;
         for (const Entry& entry : entries)
@@ -92,8 +92,8 @@ public:
 private:
     struct Entry
     {
-        shared_ptr<hittable> owned;
-        const hittable* object; // raw pointer for the hot path
+        shared_ptr<Hittable> owned;
+        const Hittable* object; // raw pointer for the hot path
         float weight;
         float running_total; // sum of the weights up to and including this one
     };

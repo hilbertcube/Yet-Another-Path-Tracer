@@ -20,37 +20,37 @@ namespace rt
  * tinted by the base color; the rest are diffuse. The metallic map is thresholded rather than
  * blended, so scatter() and scattering_pdf() always agree on which surface was hit.
  */
-class metallic_roughness : public material
+class MetallicRoughness : public Material
 {
 public:
-    metallic_roughness(shared_ptr<texture> base_color, shared_ptr<texture> metallic,
-                       shared_ptr<texture> roughness)
+    MetallicRoughness(shared_ptr<Texture> base_color, shared_ptr<Texture> metallic,
+                      shared_ptr<Texture> roughness)
         : base_color(base_color), metallic(metallic), roughness(roughness)
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const color albedo = base_color->value(record.u, record.v, record.point);
         if (is_metal(record))
         {
-            return conductor(albedo, roughness_at(record)).scatter(incoming, record, scattering);
+            return Conductor(albedo, roughness_at(record)).scatter(incoming, record, scattering);
         }
         scattering.attenuation   = albedo;
-        scattering.cosine        = cosine_pdf(record.normal);
+        scattering.cosine        = CosinePdf(record.normal);
         scattering.direction_pdf = &scattering.cosine;
         scattering.is_specular   = false;
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         if (is_metal(record))
         {
             // The color only tints the attenuation, not the density
-            return conductor(color(1, 1, 1), roughness_at(record))
+            return Conductor(color(1, 1, 1), roughness_at(record))
                 .scattering_pdf(incoming, record, scattered);
         }
         const float projection = dot(record.normal, scattered.direction());
@@ -60,17 +60,17 @@ public:
     bool needs_uv() const override { return true; }
 
 private:
-    shared_ptr<texture> base_color, metallic, roughness;
+    shared_ptr<Texture> base_color, metallic, roughness;
 
     // Undoes the loader's gamma 2.2 decoding: these maps hold data, not colors
     static float raw(float linear) { return std::pow(std::fmax(linear, 0.0f), 1.0f / 2.2f); }
 
-    bool is_metal(const hit_record& record) const
+    bool is_metal(const HitRecord& record) const
     {
         return raw(metallic->value(record.u, record.v, record.point).r()) > 0.5f;
     }
 
-    float roughness_at(const hit_record& record) const
+    float roughness_at(const HitRecord& record) const
     {
         return raw(roughness->value(record.u, record.v, record.point).r());
     }

@@ -16,11 +16,11 @@ namespace rt
 class AABB
 {
 public:
-    interval x, y, z;
+    Interval x, y, z;
 
     AABB() {} // The default AABB is empty, since intervals are empty by default.
 
-    AABB(const interval& x, const interval& y, const interval& z) : x(x), y(y), z(z)
+    AABB(const Interval& x, const Interval& y, const Interval& z) : x(x), y(y), z(z)
     {
         pad_to_minimums();
     }
@@ -30,24 +30,24 @@ public:
         // Treat the two points corner_a and corner_b as extrema for the bounding box, so we don't
         // require a particular minimum/maximum coordinate order.
 
-        x = (corner_a[0] <= corner_b[0]) ? interval(corner_a[0], corner_b[0])
-                                         : interval(corner_b[0], corner_a[0]);
-        y = (corner_a[1] <= corner_b[1]) ? interval(corner_a[1], corner_b[1])
-                                         : interval(corner_b[1], corner_a[1]);
-        z = (corner_a[2] <= corner_b[2]) ? interval(corner_a[2], corner_b[2])
-                                         : interval(corner_b[2], corner_a[2]);
+        x = (corner_a[0] <= corner_b[0]) ? Interval(corner_a[0], corner_b[0])
+                                         : Interval(corner_b[0], corner_a[0]);
+        y = (corner_a[1] <= corner_b[1]) ? Interval(corner_a[1], corner_b[1])
+                                         : Interval(corner_b[1], corner_a[1]);
+        z = (corner_a[2] <= corner_b[2]) ? Interval(corner_a[2], corner_b[2])
+                                         : Interval(corner_b[2], corner_a[2]);
 
         pad_to_minimums();
     }
 
     AABB(const AABB& first, const AABB& second)
     {
-        x = interval(first.x, second.x);
-        y = interval(first.y, second.y);
-        z = interval(first.z, second.z);
+        x = Interval(first.x, second.x);
+        y = Interval(first.y, second.y);
+        z = Interval(first.z, second.z);
     }
 
-    const interval& axis_interval(int axis) const
+    const Interval& axis_interval(int axis) const
     {
         if (axis == 1)
         {
@@ -60,14 +60,14 @@ public:
         return x;
     }
 
-    bool hit(const ray& incoming, interval t_range) const
+    bool hit(const Ray& incoming, Interval t_range) const
     {
         const point3f& origin  = incoming.origin();
         const vec3f& direction = incoming.direction();
 
         for (int axis = 0; axis < 3; axis++)
         {
-            const interval& slab          = axis_interval(axis);
+            const Interval& slab          = axis_interval(axis);
             const float inverse_direction = 1.0f / direction[axis];
 
             auto t_min_side = (slab.min - origin[axis]) * inverse_direction;
@@ -139,8 +139,8 @@ private:
     }
 };
 
-inline const AABB AABB::empty    = AABB(interval::empty, interval::empty, interval::empty);
-inline const AABB AABB::universe = AABB(interval::universe, interval::universe, interval::universe);
+inline const AABB AABB::empty    = AABB(Interval::empty, Interval::empty, Interval::empty);
+inline const AABB AABB::universe = AABB(Interval::universe, Interval::universe, Interval::universe);
 
 inline AABB operator+(const AABB& bounds, const vec3f& offset)
 {

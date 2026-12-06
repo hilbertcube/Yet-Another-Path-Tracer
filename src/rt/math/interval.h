@@ -13,16 +13,16 @@ namespace rt
 {
 
 // an interval class to manage real-valued intervals with a minimum and a maximum
-class interval
+class Interval
 {
 public:
     float min, max;
 
-    interval() : min(+INF), max(-INF) {}
+    Interval() : min(+INF), max(-INF) {}
 
-    interval(float min, float max) : min(min), max(max) {}
+    Interval(float min, float max) : min(min), max(max) {}
 
-    interval(const interval& first, const interval& second)
+    Interval(const Interval& first, const Interval& second)
     {
         // Create the interval tightly enclosing the two input intervals.
         min = first.min <= second.min ? first.min : second.min;
@@ -48,24 +48,24 @@ public:
         return value;
     }
 
-    interval expand(float delta) const
+    Interval expand(float delta) const
     {
         auto padding = delta / 2;
-        return interval(min - padding, max + padding);
+        return Interval(min - padding, max + padding);
     }
 
-    static const interval empty, universe;
+    static const Interval empty, universe;
 };
 
-inline const interval interval::empty    = interval(+INF, -INF);
-inline const interval interval::universe = interval(-INF, +INF);
+inline const Interval Interval::empty    = Interval(+INF, -INF);
+inline const Interval Interval::universe = Interval(-INF, +INF);
 
-inline interval operator+(const interval& range, float displacement)
+inline Interval operator+(const Interval& range, float displacement)
 {
-    return interval(range.min + displacement, range.max + displacement);
+    return Interval(range.min + displacement, range.max + displacement);
 }
 
-inline interval operator+(float displacement, const interval& range)
+inline Interval operator+(float displacement, const Interval& range)
 {
     return range + displacement;
 }

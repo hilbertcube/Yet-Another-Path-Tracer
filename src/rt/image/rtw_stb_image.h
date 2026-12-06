@@ -15,14 +15,14 @@
 namespace rt
 {
 
-class rtw_image
+class RtwImage
 {
 public:
-    rtw_image() {}
+    RtwImage() {}
 
     // Looks in $RTW_IMAGES, then the current directory, then images/ here and in up to six
     // parent directories. If nothing loads, width() and height() return 0.
-    rtw_image(const char* image_filename, std::string image_directory = "images/")
+    RtwImage(const char* image_filename, std::string image_directory = "images/")
     {
         auto filename              = std::string(image_filename);
         auto environment_directory = getenv("RTW_IMAGES");
@@ -76,7 +76,7 @@ public:
                   << "'; using solid cyan instead\n";
     }
 
-    ~rtw_image()
+    ~RtwImage()
     {
         delete[] byte_data;
         stbi_image_free(float_data);

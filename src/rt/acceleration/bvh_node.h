@@ -34,25 +34,25 @@ namespace rt
  * nearest hit child first. A leaf made only of mesh triangles is copied into a TriangleBlock, so
  * its triangles are tested together with SSE too, without a virtual call or pointer chase each.
  */
-class bvh_node : public hittable
+class BvhNode : public Hittable
 {
 public:
-    explicit bvh_node(const hittable_list& list) : bvh_node(list.objects, 0, list.objects.size()) {}
+    explicit BvhNode(const HittableList& list) : BvhNode(list.objects, 0, list.objects.size()) {}
 
-    bvh_node(const std::vector<shared_ptr<hittable>>& objects, size_t start, size_t end)
+    BvhNode(const std::vector<shared_ptr<Hittable>>& objects, size_t start, size_t end)
         : owned(objects.begin() + start, objects.begin() + end)
     {
         build();
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         return traverse<false>(incoming, t_range, record);
     }
 
-    bool occluded(const ray& incoming, interval t_range) const override
+    bool occluded(const Ray& incoming, Interval t_range) const override
     {
-        hit_record unused;
+        HitRecord unused;
         return traverse<true>(incoming, t_range, unused);
     }
 
@@ -64,7 +64,7 @@ private:
      * (any_hit = true): that returns at the first one found, and leaves `record` alone.
      */
     template <bool any_hit>
-    bool traverse(const ray& incoming, interval t_range, hit_record& record) const
+    bool traverse(const Ray& incoming, Interval t_range, HitRecord& record) const
     {
         if (nodes.empty())
         {
@@ -274,7 +274,7 @@ private:
         float vertex0[3][4]; // [axis][triangle]
         float edge1[3][4];   // vertex1 - vertex0
         float edge2[3][4];   // vertex2 - vertex0
-        const mesh_triangle* triangle[4];
+        const MeshTriangle* triangle[4];
     };
 
     // The ray's origin and direction broadcast to all four lanes, for the triangle tests
@@ -284,7 +284,7 @@ private:
         __m128 direction[3];
     };
 
-    static RayLanes broadcast(const ray& incoming)
+    static RayLanes broadcast(const Ray& incoming)
     {
         const point3f& origin  = incoming.origin();
         const vec3f& direction = incoming.direction();
@@ -340,8 +340,8 @@ private:
     // Set in a leaf's count when its child index points into triangle_blocks
     static constexpr uint32_t TRIANGLE_LEAF = 0x80000000u;
 
-    std::vector<shared_ptr<hittable>> owned; // keeps the primitives alive, in leaf order
-    std::vector<const hittable*> primitives; // raw pointers for traversal, same order
+    std::vector<shared_ptr<Hittable>> owned; // keeps the primitives alive, in leaf order
+    std::vector<const Hittable*> primitives; // raw pointers for traversal, same order
     std::vector<Node> nodes;                 // 4-wide tree; nodes[0] is the root
     std::vector<TriangleBlock> triangle_blocks;
     AABB bounds;
@@ -357,7 +357,7 @@ private:
         for (size_t i = 0; i < owned.size(); ++i)
         {
             AABB object_bounds      = owned[i]->bounding_box();
-            const interval* axes[3] = {&object_bounds.x, &object_bounds.y, &object_bounds.z};
+            const Interval* axes[3] = {&object_bounds.x, &object_bounds.y, &object_bounds.z};
             for (int axis = 0; axis < 3; ++axis)
             {
                 primitive_info[i].min_corner[axis] = axes[axis]->min;
@@ -382,7 +382,7 @@ private:
         collapse(binary_nodes, 0);
 
         // Reorder primitives to match the leaves
-        std::vector<shared_ptr<hittable>> sorted(owned.size());
+        std::vector<shared_ptr<Hittable>> sorted(owned.size());
         primitives.resize(owned.size());
         for (size_t i = 0; i < order.size(); ++i)
         {
@@ -411,7 +411,7 @@ private:
                 bool all_triangles  = true;
                 for (uint32_t i = 0; i < count && all_triangles; ++i)
                 {
-                    const auto* face = dynamic_cast<const mesh_triangle*>(primitives[first + i]);
+                    const auto* face = dynamic_cast<const MeshTriangle*>(primitives[first + i]);
                     if (!face)
                     {
                         all_triangles = false;
@@ -441,10 +441,10 @@ private:
 
     /*
      * Möller–Trumbore on the four triangles of a block at once, the same test as
-     * mesh_triangle::hit. Returns a bit mask of the triangles hit inside t_range, with each one's
+     * MeshTriangle::hit. Returns a bit mask of the triangles hit inside t_range, with each one's
      * distance and barycentric coordinates.
      */
-    static int intersect_block(const TriangleBlock& block, const RayLanes& lanes, interval t_range,
+    static int intersect_block(const TriangleBlock& block, const RayLanes& lanes, Interval t_range,
                                __m128& t, __m128& barycentric_u, __m128& barycentric_v)
     {
         const __m128 edge1_x = _mm_load_ps(block.edge1[0]);
@@ -465,7 +465,7 @@ private:
             _mm_add_ps(_mm_add_ps(_mm_mul_ps(edge1_x, cross_x), _mm_mul_ps(edge1_y, cross_y)),
                        _mm_mul_ps(edge1_z, cross_z));
 
-        // Parallel to the triangle: |determinant| < epsilon, as in mesh_triangle::hit
+        // Parallel to the triangle: |determinant| < epsilon, as in MeshTriangle::hit
         const __m128 absolute = _mm_andnot_ps(_mm_set1_ps(-0.0f), determinant);
         __m128 valid = _mm_cmpnlt_ps(absolute, _mm_set1_ps(std::numeric_limits<float>::epsilon()));
         const __m128 inverse = _mm_div_ps(_mm_set1_ps(1.0f), determinant);
@@ -512,8 +512,8 @@ private:
 
     // The closest triangle of the block hit inside t_range, written to `record`
     // Kept out of line, so the traversal loop stays small for scenes with no triangles
-    __attribute__((noinline)) static bool block_hit(const TriangleBlock& block, const ray& incoming,
-                                                    interval t_range, hit_record& record)
+    __attribute__((noinline)) static bool block_hit(const TriangleBlock& block, const Ray& incoming,
+                                                    Interval t_range, HitRecord& record)
     {
         const RayLanes lanes = broadcast(incoming);
         __m128 t, barycentric_u, barycentric_v;
@@ -552,7 +552,7 @@ private:
 
     // Whether any triangle of the block blocks the ray inside t_range
     __attribute__((noinline)) static bool block_occluded(const TriangleBlock& block,
-                                                         const ray& incoming, interval t_range)
+                                                         const Ray& incoming, Interval t_range)
     {
         const RayLanes lanes = broadcast(incoming);
         __m128 t, barycentric_u, barycentric_v;

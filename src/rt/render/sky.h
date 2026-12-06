@@ -24,13 +24,13 @@ namespace rt
  * sampled as a light, so it suits soft skies. For a sky with a sun, clip the sun out with
  * `max_radiance` and add it back as a distant sphere light.
  */
-class sky_image
+class SkyImage
 {
 public:
     // `strength` scales the image, `rotation_degrees` turns it about +y, and `max_radiance` clips
     // each channel before scaling
-    sky_image(const std::string& filename, float strength = 1.0f, float rotation_degrees = 0.0f,
-              float max_radiance = INF)
+    SkyImage(const std::string& filename, float strength = 1.0f, float rotation_degrees = 0.0f,
+             float max_radiance = INF)
         : image(filename.c_str()), strength(strength), rotation(rotation_degrees * PI / 180.0f),
           max_radiance(max_radiance)
     {
@@ -40,8 +40,8 @@ public:
         }
     }
 
-    sky_image(const sky_image&)            = delete;
-    sky_image& operator=(const sky_image&) = delete;
+    SkyImage(const SkyImage&)            = delete;
+    SkyImage& operator=(const SkyImage&) = delete;
 
     // Radiance from `direction` (any length), bilinearly filtered
     color value(const vec3f& direction) const
@@ -72,7 +72,7 @@ public:
     }
 
 private:
-    rtw_image image;
+    RtwImage image;
     float strength;
     float rotation; // radians about +y
     float max_radiance;

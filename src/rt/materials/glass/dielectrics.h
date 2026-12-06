@@ -14,7 +14,7 @@
 namespace rt
 {
 
-class dielectrics : public material
+class Dielectrics : public Material
 {
 private:
     float refraction_index;
@@ -28,10 +28,10 @@ private:
     }
 
 public:
-    dielectrics(float refraction_index) : refraction_index(refraction_index) {}
+    Dielectrics(float refraction_index) : refraction_index(refraction_index) {}
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation   = color(1.0f, 1.0f, 1.0f);
         scattering.direction_pdf = nullptr;
@@ -49,7 +49,7 @@ public:
                         ? reflect(unit_direction, record.normal)
                         : refract(unit_direction, record.normal, refraction_ratio);
 
-        scattering.specular_ray = ray(record.point, direction, incoming.time());
+        scattering.specular_ray = Ray(record.point, direction, incoming.time());
         return true;
     }
 

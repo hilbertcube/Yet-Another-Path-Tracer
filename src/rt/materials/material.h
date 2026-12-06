@@ -1,7 +1,7 @@
 /**
  * @file material.h
  * @brief Base class for all materials: scatter, emission, the scattering pdf for MIS, and cut-out
- *        masks. Also defines scatter_record, which holds the attenuation and either a specular ray
+ *        masks. Also defines ScatterRecord, which holds the attenuation and either a specular ray
  *        or a pdf built in place without heap allocation.
  */
 
@@ -21,17 +21,17 @@ namespace rt
 
 // Result of scattering. direction_pdf points at one of the members below (no heap allocation
 // per bounce), so a record must not be copied.
-class scatter_record
+class ScatterRecord
 {
 public:
     color attenuation;
-    const pdf* direction_pdf = nullptr; // null when is_specular
+    const Pdf* direction_pdf = nullptr; // null when is_specular
     bool is_specular         = false;
-    ray specular_ray; // used when is_specular
+    Ray specular_ray; // used when is_specular
 
     // Storage for the pdfs materials can pick from
-    cosine_pdf cosine;
-    sphere_pdf sphere;
+    CosinePdf cosine;
+    SpherePdf sphere;
 
     /*
      * Space for the less common pdfs (rough metals, anisotropic media). It is left uninitialized,
@@ -46,33 +46,33 @@ public:
         return new (rare_pdf_storage) Pdf(std::forward<Arguments>(arguments)...);
     }
 
-    scatter_record()                                 = default;
-    scatter_record(const scatter_record&)            = delete;
-    scatter_record& operator=(const scatter_record&) = delete;
+    ScatterRecord()                                = default;
+    ScatterRecord(const ScatterRecord&)            = delete;
+    ScatterRecord& operator=(const ScatterRecord&) = delete;
 
 private:
     alignas(std::max_align_t) unsigned char rare_pdf_storage[96];
 };
 
-class material
+class Material
 {
 public:
-    material()          = default;
-    virtual ~material() = default;
+    Material()          = default;
+    virtual ~Material() = default;
 
     /*
      * Decides how `incoming` scatters at `record`: fills `scattering` with the attenuation and
      * either a pdf to sample the new direction from or (is_specular) a fixed ray. Returns false
      * if the ray is absorbed.
      */
-    virtual bool scatter(const ray& incoming, const hit_record& record,
-                         scatter_record& scattering) const
+    virtual bool scatter(const Ray& incoming, const HitRecord& record,
+                         ScatterRecord& scattering) const
     {
         return false;
     }
 
     // Light the surface emits at the hit point; black by default.
-    virtual color emitted(const ray& incoming, const hit_record& record, float u, float v,
+    virtual color emitted(const Ray& incoming, const HitRecord& record, float u, float v,
                           const point3f& point) const
     {
         return color(0, 0, 0);
@@ -86,8 +86,8 @@ public:
     virtual bool needs_uv() const { return true; }
 
     /// @brief The material's true scattering density for `scattered` (BRDF * cosine).
-    virtual float scattering_pdf(const ray& incoming, const hit_record& record,
-                                 const ray& scattered) const
+    virtual float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                                 const Ray& scattered) const
     {
         return 0.0f;
     }

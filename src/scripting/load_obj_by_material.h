@@ -22,15 +22,15 @@
 namespace scripting
 {
 
-using material_picker = std::function<rt::shared_ptr<rt::material>(const std::string&)>;
+using material_picker = std::function<rt::shared_ptr<rt::Material>(const std::string&)>;
 
 /*
  * Load an OBJ file as triangles that each get the material `pick` returns for the face's usemtl
  * name. The file's own .mtl is ignored, so the scene decides how every part of a model looks.
  * Texture coordinates and vertex normals are kept; polygons are split into triangle fans.
  */
-inline rt::shared_ptr<rt::hittable_list> load_obj_by_material(const std::string& filename,
-                                                              const material_picker& pick)
+inline rt::shared_ptr<rt::HittableList> load_obj_by_material(const std::string& filename,
+                                                             const material_picker& pick)
 {
     std::ifstream file(filename);
     if (!file)
@@ -41,9 +41,9 @@ inline rt::shared_ptr<rt::hittable_list> load_obj_by_material(const std::string&
     std::vector<rt::point3f> positions;
     std::vector<rt::vec3f> normals;
     std::vector<std::pair<float, float>> texture_coordinates;
-    std::unordered_map<std::string, rt::shared_ptr<rt::material>> materials;
-    rt::shared_ptr<rt::material> current = pick("");
-    auto mesh                            = rt::make_shared<rt::hittable_list>();
+    std::unordered_map<std::string, rt::shared_ptr<rt::Material>> materials;
+    rt::shared_ptr<rt::Material> current = pick("");
+    auto mesh                            = rt::make_shared<rt::HittableList>();
 
     // An OBJ index counts from 1, or from the end of the list if negative
     auto resolve = [](long index, size_t count) -> long
@@ -128,8 +128,8 @@ inline rt::shared_ptr<rt::hittable_list> load_obj_by_material(const std::string&
                 {
                     points[i] = positions[resolve(corners[order[i]][0], positions.size())];
                 }
-                auto triangle = rt::make_shared<rt::attributed_triangle>(points[0], points[1],
-                                                                         points[2], current);
+                auto triangle = rt::make_shared<rt::AttributedTriangle>(points[0], points[1],
+                                                                        points[2], current);
 
                 bool all_normals = true;
                 for (int i = 0; i < 3; ++i)

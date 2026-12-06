@@ -22,11 +22,11 @@ namespace rt
  * Another material with holes cut where a mask is clear, for leaf and twig cards. Textured mesh
  * triangles report no hit where masked_out() is true, so all rays pass through the gaps.
  */
-class cutout : public material
+class Cutout : public Material
 {
 public:
     // `mask_file` is an image with alpha, or a grey opacity map; texels below `threshold` are cut
-    cutout(shared_ptr<material> base, const std::string& mask_file, float threshold = 0.5f)
+    Cutout(shared_ptr<Material> base, const std::string& mask_file, float threshold = 0.5f)
         : base(base), threshold(static_cast<unsigned char>(threshold * 255.0f))
     {
         int channels          = 0;
@@ -45,7 +45,7 @@ public:
         stbi_image_free(pixels);
     }
 
-    // Reads the same texel as image_texture
+    // Reads the same texel as ImageTexture
     bool masked_out(float u, float v) const override
     {
         u           = std::clamp(u, 0.0f, 1.0f);
@@ -55,20 +55,20 @@ public:
         return alpha[static_cast<size_t>(y) * width + x] < threshold;
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         return base->scatter(incoming, record, scattering);
     }
 
-    color emitted(const ray& incoming, const hit_record& record, float u, float v,
+    color emitted(const Ray& incoming, const HitRecord& record, float u, float v,
                   const point3f& point) const override
     {
         return base->emitted(incoming, record, u, v, point);
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         return base->scattering_pdf(incoming, record, scattered);
     }
@@ -76,7 +76,7 @@ public:
     bool needs_uv() const override { return true; }
 
 private:
-    shared_ptr<material> base;
+    shared_ptr<Material> base;
     unsigned char threshold;
     int width = 0, height = 0;
     std::vector<unsigned char> alpha;

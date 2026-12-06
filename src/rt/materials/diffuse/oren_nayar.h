@@ -19,34 +19,33 @@ namespace rt
  * moon. Unlike a Lambertian one it looks flat and bright when lit from the viewer's side, and
  * brightens toward its edges, since the facets facing the light are seen from any angle.
  */
-class oren_nayar : public material
+class OrenNayar : public Material
 {
 public:
     // sigma is the facets' angular spread in radians: 0 is Lambertian, 0.5 to 1 is very rough
-    oren_nayar(const color& albedo, float sigma)
-        : oren_nayar(make_shared<solid_color>(albedo), sigma)
+    OrenNayar(const color& albedo, float sigma) : OrenNayar(make_shared<SolidColor>(albedo), sigma)
     {
     }
 
-    oren_nayar(shared_ptr<texture> albedo_texture, float sigma)
+    OrenNayar(shared_ptr<Texture> albedo_texture, float sigma)
         : albedo_texture(albedo_texture), a(1.0f - 0.5f * sigma * sigma / (sigma * sigma + 0.33f)),
           b(0.45f * sigma * sigma / (sigma * sigma + 0.09f))
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation   = albedo_texture->value(record.u, record.v, record.point);
-        scattering.cosine        = cosine_pdf(record.normal);
+        scattering.cosine        = CosinePdf(record.normal);
         scattering.direction_pdf = &scattering.cosine;
         scattering.is_specular   = false;
         return true;
     }
 
     // The BRDF times the cosine, divided by the albedo
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         const vec3f view             = -unit_vector(incoming.direction());
         const vec3f light            = unit_vector(scattered.direction());
@@ -81,7 +80,7 @@ public:
     bool needs_uv() const override { return albedo_texture->needs_uv(); }
 
 private:
-    shared_ptr<texture> albedo_texture;
+    shared_ptr<Texture> albedo_texture;
     float a, b;
 };
 

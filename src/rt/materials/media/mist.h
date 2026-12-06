@@ -14,25 +14,25 @@ namespace rt
 /*
  * A scattering medium whose scattering favors one direction (mist, clouds, smoke, steam):
  * g > 0 scatters mostly forward, which makes it glow when lit from behind. Use it as the phase
- * function of a constant_medium.
+ * function of a ConstantMedium.
  */
-class mist : public material
+class Mist : public Material
 {
 public:
-    mist(const color& albedo, float g) : albedo_texture(make_shared<solid_color>(albedo)), g(g) {}
+    Mist(const color& albedo, float g) : albedo_texture(make_shared<SolidColor>(albedo)), g(g) {}
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation = albedo_texture->value(record.u, record.v, record.point);
         scattering.direction_pdf =
-            scattering.emplace<henyey_greenstein_pdf>(unit_vector(incoming.direction()), g);
+            scattering.emplace<HenyeyGreensteinPdf>(unit_vector(incoming.direction()), g);
         scattering.is_specular = false;
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         return henyey_greenstein(
             dot(unit_vector(incoming.direction()), unit_vector(scattered.direction())), g);
@@ -41,7 +41,7 @@ public:
     bool needs_uv() const override { return false; }
 
 private:
-    shared_ptr<texture> albedo_texture;
+    shared_ptr<Texture> albedo_texture;
     float g;
 };
 

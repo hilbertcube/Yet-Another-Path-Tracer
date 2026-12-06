@@ -18,9 +18,9 @@ namespace rt
 {
 
 /// @brief Probability density function over directions.
-struct pdf
+struct Pdf
 {
-    virtual ~pdf() = default;
+    virtual ~Pdf() = default;
 
     /// Density of sampling `direction` (need not be normalized).
     virtual float value(const vec3f& direction) const = 0;
@@ -30,7 +30,7 @@ struct pdf
 };
 
 /// @brief Uniform over the whole sphere of directions.
-struct sphere_pdf : public pdf
+struct SpherePdf : public Pdf
 {
     float value(const vec3f& direction) const override { return 1.0f / (4.0f * PI); }
 
@@ -38,12 +38,12 @@ struct sphere_pdf : public pdf
 };
 
 /// @brief Cosine-weighted hemisphere around a normal (ideal for Lambertian surfaces).
-class cosine_pdf : public pdf
+class CosinePdf : public Pdf
 {
 public:
-    cosine_pdf() = default;
+    CosinePdf() = default;
 
-    explicit cosine_pdf(const vec3f& normal) : basis(normal) {}
+    explicit CosinePdf(const vec3f& normal) : basis(normal) {}
 
     float value(const vec3f& direction) const override
     {
@@ -86,10 +86,10 @@ inline float ggx_masking(float normal_dot_direction, float alpha_squared)
  * distribution, then mirror the view direction about it. `view` is the unit vector from the
  * surface toward the viewer.
  */
-class ggx_pdf : public pdf
+class GgxPdf : public Pdf
 {
 public:
-    ggx_pdf(const vec3f& normal, const vec3f& view, float alpha)
+    GgxPdf(const vec3f& normal, const vec3f& view, float alpha)
         : basis(normal), view(view), alpha_squared(alpha * alpha)
     {
     }
@@ -145,10 +145,10 @@ inline float henyey_greenstein(float cosine, float g)
 
 // Directions scattered by a medium with the Henyey-Greenstein phase function, for light that
 // was traveling along the unit vector `forward`
-class henyey_greenstein_pdf : public pdf
+class HenyeyGreensteinPdf : public Pdf
 {
 public:
-    henyey_greenstein_pdf(const vec3f& forward, float g) : basis(forward), forward(forward), g(g) {}
+    HenyeyGreensteinPdf(const vec3f& forward, float g) : basis(forward), forward(forward), g(g) {}
 
     float value(const vec3f& direction) const override
     {

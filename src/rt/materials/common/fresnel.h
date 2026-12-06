@@ -29,7 +29,7 @@ inline float schlick_fifth_power(float cosine)
  * The ray after hitting a glass-like surface: it reflects or refracts, with the reflection chosen
  * by Schlick's Fresnel probability (or always, past the critical angle).
  */
-inline ray dielectric_ray(const ray& incoming, const hit_record& record, float refraction_index)
+inline Ray dielectric_ray(const Ray& incoming, const HitRecord& record, float refraction_index)
 {
     const float ratio          = record.front_face ? 1.0f / refraction_index : refraction_index;
     const vec3f unit_direction = unit_vector(incoming.direction());
@@ -44,7 +44,7 @@ inline ray dielectric_ray(const ray& incoming, const hit_record& record, float r
     const bool reflects   = ratio * sin_theta > 1.0f || reflectance > random_float();
     const vec3f direction = reflects ? reflect(unit_direction, record.normal)
                                      : refract(unit_direction, record.normal, ratio);
-    return ray(record.point, direction, incoming.time());
+    return Ray(record.point, direction, incoming.time());
 }
 
 } // namespace rt

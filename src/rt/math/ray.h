@@ -13,17 +13,17 @@ namespace rt
 // Ray is a quantity with direction, P(t) = A + t * b
 // Here, A is the ray origin and b is the direction vector
 
-class ray
+class Ray
 {
 public:
-    ray() {}
+    Ray() {}
 
-    ray(const point3f& origin, const vec3f& direction, float time)
+    Ray(const point3f& origin, const vec3f& direction, float time)
         : origin_(origin), direction_(direction), time_(time)
     {
     }
 
-    ray(const point3f& origin, const vec3f& direction) : ray(origin, direction, 0) {}
+    Ray(const point3f& origin, const vec3f& direction) : Ray(origin, direction, 0) {}
 
     [[nodiscard]]
     const point3f& origin() const

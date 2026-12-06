@@ -13,39 +13,38 @@
 
 namespace rt
 {
-class constant_medium : public hittable
+class ConstantMedium : public Hittable
 {
 public:
-    constant_medium(shared_ptr<hittable> boundary, float density,
-                    shared_ptr<texture> albedo_texture)
+    ConstantMedium(shared_ptr<Hittable> boundary, float density, shared_ptr<Texture> albedo_texture)
         : boundary(boundary), negative_inverse_density(-1 / density),
-          phase_function(make_shared<isotropic>(albedo_texture))
+          phase_function(make_shared<Isotropic>(albedo_texture))
     {
     }
 
-    // Any material can be the phase function, for example anisotropic or glowing_medium
-    constant_medium(shared_ptr<hittable> boundary, float density,
-                    shared_ptr<material> phase_function)
+    // Any material can be the phase function, for example anisotropic or GlowingMedium
+    ConstantMedium(shared_ptr<Hittable> boundary, float density,
+                   shared_ptr<Material> phase_function)
         : boundary(boundary), negative_inverse_density(-1 / density), phase_function(phase_function)
     {
     }
 
-    constant_medium(shared_ptr<hittable> boundary, float density, const color& albedo)
+    ConstantMedium(shared_ptr<Hittable> boundary, float density, const color& albedo)
         : boundary(boundary), negative_inverse_density(-1 / density),
-          phase_function(make_shared<isotropic>(albedo))
+          phase_function(make_shared<Isotropic>(albedo))
     {
     }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
-        hit_record entry_record, exit_record;
+        HitRecord entry_record, exit_record;
 
-        if (!boundary->hit(incoming, interval::universe, entry_record))
+        if (!boundary->hit(incoming, Interval::universe, entry_record))
         {
             return false;
         }
 
-        if (!boundary->hit(incoming, interval(entry_record.t + 0.0001, INF), exit_record))
+        if (!boundary->hit(incoming, Interval(entry_record.t + 0.0001, INF), exit_record))
         {
             return false;
         }
@@ -91,8 +90,8 @@ public:
     AABB bounding_box() const override { return boundary->bounding_box(); }
 
 private:
-    shared_ptr<hittable> boundary;
+    shared_ptr<Hittable> boundary;
     float negative_inverse_density;
-    shared_ptr<material> phase_function;
+    shared_ptr<Material> phase_function;
 };
 } // namespace rt

@@ -11,28 +11,28 @@
 namespace rt
 {
 
-class lambertian : public material
+class Lambertian : public Material
 {
 private:
-    shared_ptr<texture> albedo_texture;
+    shared_ptr<Texture> albedo_texture;
 
 public:
-    lambertian(const color& albedo) : albedo_texture(make_shared<solid_color>(albedo)) {}
+    Lambertian(const color& albedo) : albedo_texture(make_shared<SolidColor>(albedo)) {}
 
-    lambertian(shared_ptr<texture> albedo_texture) : albedo_texture(albedo_texture) {}
+    Lambertian(shared_ptr<Texture> albedo_texture) : albedo_texture(albedo_texture) {}
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation   = albedo_texture->value(record.u, record.v, record.point);
-        scattering.cosine        = cosine_pdf(record.normal);
+        scattering.cosine        = CosinePdf(record.normal);
         scattering.direction_pdf = &scattering.cosine;
         scattering.is_specular   = false;
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         // cos(theta) without building the normalized vector
         float projection = dot(record.normal, scattered.direction());

@@ -20,10 +20,10 @@ namespace rt
  * more saturated than thin ones. `tint` is the color of white light after it has crossed
  * `distance` units of the glass.
  */
-class tinted_dielectric : public material
+class TintedDielectric : public Material
 {
 public:
-    tinted_dielectric(float refraction_index, const color& tint, float distance)
+    TintedDielectric(float refraction_index, const color& tint, float distance)
         : refraction_index(refraction_index),
           absorption(-std::log(std::fmax(tint.r(), 1e-4f)) / distance,
                      -std::log(std::fmax(tint.g(), 1e-4f)) / distance,
@@ -31,8 +31,8 @@ public:
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation = color(1.0f, 1.0f, 1.0f);
         if (!record.front_face)

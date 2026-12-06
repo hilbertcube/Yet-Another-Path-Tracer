@@ -60,7 +60,7 @@ inline void save_framebuffer(const std::vector<color>& framebuffer, const int wi
     const std::string format = extract_file_format(filename);
 
     std::vector<unsigned char> image_buffer(width * height * 3);
-    static const interval intensity(0.000f, 0.999f);
+    static const Interval intensity(0.000f, 0.999f);
 
     for (int j = 0; j < height; ++j)
     {

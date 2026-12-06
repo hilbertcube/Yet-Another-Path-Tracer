@@ -13,11 +13,11 @@
 
 namespace rt
 {
-class triangle : public hittable
+class Triangle : public Hittable
 {
 public:
-    triangle(const point3f& vertex_a, const point3f& vertex_b, const point3f& vertex_c,
-             shared_ptr<material> surface_material)
+    Triangle(const point3f& vertex_a, const point3f& vertex_b, const point3f& vertex_c,
+             shared_ptr<Material> surface_material)
         : vertex_a(vertex_a), vertex_b(vertex_b), vertex_c(vertex_c),
           surface_material(surface_material)
     {
@@ -43,7 +43,7 @@ public:
 
     AABB bounding_box() const override { return bounds; }
 
-    bool hit(const ray& incoming, interval t_range, hit_record& record) const override
+    bool hit(const Ray& incoming, Interval t_range, HitRecord& record) const override
     {
         float denominator = dot(normal, incoming.direction());
         if (std::fabs(denominator) < 1e-8)
@@ -79,14 +79,14 @@ private:
     point3f vertex_a, vertex_b, vertex_c;
     vec3f edge_ab, edge_ac, normal;
     float plane_offset;
-    shared_ptr<material> surface_material;
+    shared_ptr<Material> surface_material;
     AABB bounds;
 };
 
-inline shared_ptr<hittable_list> pyramid(const point3f& base_min, const point3f& base_max,
-                                         const point3f& apex, shared_ptr<material> surface_material)
+inline shared_ptr<HittableList> pyramid(const point3f& base_min, const point3f& base_max,
+                                        const point3f& apex, shared_ptr<Material> surface_material)
 {
-    auto sides = make_shared<hittable_list>();
+    auto sides = make_shared<HittableList>();
 
     point3f corner_a(base_min.x(), base_min.y(), base_min.z());
     point3f corner_b(base_max.x(), base_min.y(), base_min.z());
@@ -95,13 +95,13 @@ inline shared_ptr<hittable_list> pyramid(const point3f& base_min, const point3f&
 
     // Base (quad)
     sides->add(
-        make_shared<quad>(corner_a, corner_b - corner_a, corner_d - corner_a, surface_material));
+        make_shared<Quad>(corner_a, corner_b - corner_a, corner_d - corner_a, surface_material));
 
     // Four triangular sides
-    sides->add(make_shared<triangle>(corner_a, corner_b, apex, surface_material));
-    sides->add(make_shared<triangle>(corner_b, corner_c, apex, surface_material));
-    sides->add(make_shared<triangle>(corner_c, corner_d, apex, surface_material));
-    sides->add(make_shared<triangle>(corner_d, corner_a, apex, surface_material));
+    sides->add(make_shared<Triangle>(corner_a, corner_b, apex, surface_material));
+    sides->add(make_shared<Triangle>(corner_b, corner_c, apex, surface_material));
+    sides->add(make_shared<Triangle>(corner_c, corner_d, apex, surface_material));
+    sides->add(make_shared<Triangle>(corner_d, corner_a, apex, surface_material));
 
     return sides;
 }

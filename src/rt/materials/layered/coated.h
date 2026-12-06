@@ -21,23 +21,23 @@ namespace rt
  * reaches the diffuse base. Each outcome is its own kind of scatter, so lights are still sampled
  * directly on the diffuse part.
  */
-class coated : public material
+class Coated : public Material
 {
 public:
-    coated(const color& albedo, float coat_index = 1.5f)
-        : coated(make_shared<solid_color>(albedo), coat_index)
+    Coated(const color& albedo, float coat_index = 1.5f)
+        : Coated(make_shared<SolidColor>(albedo), coat_index)
     {
     }
 
-    coated(shared_ptr<texture> albedo_texture, float coat_index = 1.5f)
+    Coated(shared_ptr<Texture> albedo_texture, float coat_index = 1.5f)
         : albedo_texture(albedo_texture),
           normal_reflectance(((coat_index - 1.0f) / (coat_index + 1.0f)) *
                              ((coat_index - 1.0f) / (coat_index + 1.0f)))
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const vec3f unit_direction = unit_vector(incoming.direction());
         const float cosine         = std::fmax(0.0f, dot(-unit_direction, record.normal));
@@ -50,19 +50,19 @@ public:
             scattering.direction_pdf = nullptr;
             scattering.is_specular   = true;
             scattering.specular_ray =
-                ray(record.point, reflect(unit_direction, record.normal), incoming.time());
+                Ray(record.point, reflect(unit_direction, record.normal), incoming.time());
             return true;
         }
 
         scattering.attenuation   = albedo_texture->value(record.u, record.v, record.point);
-        scattering.cosine        = cosine_pdf(record.normal);
+        scattering.cosine        = CosinePdf(record.normal);
         scattering.direction_pdf = &scattering.cosine;
         scattering.is_specular   = false;
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         const float projection = dot(record.normal, scattered.direction());
         return projection <= 0.0f ? 0.0f : projection / (scattered.direction().length() * PI);
@@ -71,7 +71,7 @@ public:
     bool needs_uv() const override { return albedo_texture->needs_uv(); }
 
 private:
-    shared_ptr<texture> albedo_texture;
+    shared_ptr<Texture> albedo_texture;
     float normal_reflectance; // Fresnel reflectance of the coat at normal incidence
 };
 

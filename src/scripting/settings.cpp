@@ -50,19 +50,19 @@ size_t edit_distance(const std::string& a, const std::string& b)
 
 std::string describe(const sol::object& value)
 {
-    if (value.is<material_handle>())
+    if (value.is<MaterialHandle>())
     {
-        return "a material (" + value.as<material_handle&>().type + ")";
+        return "a material (" + value.as<MaterialHandle&>().type + ")";
     }
-    if (value.is<shape_handle>())
+    if (value.is<ShapeHandle>())
     {
-        return "a shape (" + value.as<shape_handle&>().type + ")";
+        return "a shape (" + value.as<ShapeHandle&>().type + ")";
     }
-    if (value.is<texture_handle>())
+    if (value.is<TextureHandle>())
     {
         return "a texture";
     }
-    if (value.is<sky_handle>())
+    if (value.is<SkyHandle>())
     {
         return "a sky";
     }
@@ -134,39 +134,39 @@ rt::color to_color(const sol::object& value, const std::string& what)
     return rt::color(rgb.x(), rgb.y(), rgb.z());
 }
 
-shared_ptr<rt::texture> to_texture(const sol::object& value, const std::string& what)
+shared_ptr<rt::Texture> to_texture(const sol::object& value, const std::string& what)
 {
     if (is_color(value))
     {
-        return make_shared<rt::solid_color>(to_color(value, what));
+        return make_shared<rt::SolidColor>(to_color(value, what));
     }
-    if (!value.is<texture_handle>())
+    if (!value.is<TextureHandle>())
     {
         fail(what + " should be a color or a texture, not " + describe(value));
     }
-    return value.as<texture_handle&>().texture;
+    return value.as<TextureHandle&>().texture;
 }
 
-shared_ptr<rt::material> to_material(const sol::object& value, const std::string& what)
+shared_ptr<rt::Material> to_material(const sol::object& value, const std::string& what)
 {
     if (!value.valid())
     {
         return nullptr;
     }
-    if (!value.is<material_handle>())
+    if (!value.is<MaterialHandle>())
     {
         fail(what + " should be a material, not " + describe(value));
     }
-    return value.as<material_handle&>().material;
+    return value.as<MaterialHandle&>().material;
 }
 
-shape_handle& to_shape(const sol::object& value, const std::string& what)
+ShapeHandle& to_shape(const sol::object& value, const std::string& what)
 {
-    if (!value.is<shape_handle>())
+    if (!value.is<ShapeHandle>())
     {
         fail(what + " should be a shape, not " + describe(value));
     }
-    return value.as<shape_handle&>();
+    return value.as<ShapeHandle&>();
 }
 
 sol::table make_vector(sol::state_view lua, const rt::vec3f& value)
@@ -176,7 +176,7 @@ sol::table make_vector(sol::state_view lua, const rt::vec3f& value)
     return vector;
 }
 
-settings::settings(const sol::object& value, std::string function) : function(std::move(function))
+Settings::Settings(const sol::object& value, std::string function) : function(std::move(function))
 {
     if (value.get_type() != sol::type::table || is_vector(value))
     {
@@ -186,13 +186,13 @@ settings::settings(const sol::object& value, std::string function) : function(st
     table = value;
 }
 
-sol::object settings::get(const char* key)
+sol::object Settings::get(const char* key)
 {
     read.insert(key);
     return table.raw_get<sol::object>(key);
 }
 
-sol::object settings::required(const char* key)
+sol::object Settings::required(const char* key)
 {
     sol::object value = get(key);
     if (value.valid())
@@ -212,13 +212,13 @@ sol::object settings::required(const char* key)
     fail(message);
 }
 
-float settings::number(const char* key, float fallback)
+float Settings::number(const char* key, float fallback)
 {
     const sol::object value = get(key);
     return value.valid() ? to_number(value, what(key)) : fallback;
 }
 
-int settings::integer(const char* key, int fallback)
+int Settings::integer(const char* key, int fallback)
 {
     const float value = number(key, static_cast<float>(fallback));
     if (value != std::floor(value))
@@ -228,7 +228,7 @@ int settings::integer(const char* key, int fallback)
     return static_cast<int>(value);
 }
 
-bool settings::boolean(const char* key, bool fallback)
+bool Settings::boolean(const char* key, bool fallback)
 {
     const sol::object value = get(key);
     if (!value.valid())
@@ -242,7 +242,7 @@ bool settings::boolean(const char* key, bool fallback)
     return value.as<bool>();
 }
 
-std::string settings::string(const char* key)
+std::string Settings::string(const char* key)
 {
     const sol::object value = required(key);
     if (value.get_type() != sol::type::string)
@@ -252,13 +252,13 @@ std::string settings::string(const char* key)
     return value.as<std::string>();
 }
 
-rt::vec3f settings::vector(const char* key, const rt::vec3f& fallback)
+rt::vec3f Settings::vector(const char* key, const rt::vec3f& fallback)
 {
     const sol::object value = get(key);
     return value.valid() ? to_vector(value, what(key)) : fallback;
 }
 
-void settings::finish()
+void Settings::finish()
 {
     std::string unknown;
     for (const auto& [name, unused] : table)

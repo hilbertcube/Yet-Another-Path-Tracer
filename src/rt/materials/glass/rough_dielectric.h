@@ -21,18 +21,18 @@ namespace rt
  * reflects and refracts. Each ray picks a GGX microfacet normal and reflects or refracts about
  * it, with Schlick's Fresnel choosing between the two. Roughness 0 is clear glass.
  */
-class rough_dielectric : public material
+class RoughDielectric : public Material
 {
 public:
     // roughness in [0, 1]; the GGX width alpha is its square
-    rough_dielectric(float refraction_index, float roughness)
+    RoughDielectric(float refraction_index, float roughness)
         : refraction_index(refraction_index),
           alpha_squared(roughness * roughness * roughness * roughness)
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const vec3f view            = -unit_vector(incoming.direction());
         const float normal_dot_view = dot(view, record.normal);
@@ -81,7 +81,7 @@ public:
         scattering.attenuation   = color(weight, weight, weight);
         scattering.direction_pdf = nullptr;
         scattering.is_specular   = true;
-        scattering.specular_ray  = ray(record.point, direction, incoming.time());
+        scattering.specular_ray  = Ray(record.point, direction, incoming.time());
         return true;
     }
 

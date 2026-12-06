@@ -44,7 +44,7 @@ public:
     int samples_per_pixel = 10;
     int max_depth         = 10; // Maximum bounces per path
     color background;
-    shared_ptr<const sky_image> sky; // replaces `background` when set
+    shared_ptr<const SkyImage> sky; // replaces `background` when set
 
     float field_of_view = 90.0f; // Vertical, in degrees
     point3f look_from   = point3f(0, 0, 0);
@@ -62,9 +62,9 @@ public:
      * `lights` is geometry only; its materials are ignored. Set OMP_NUM_THREADS=1 to render
      * single-threaded.
      */
-    void render(const hittable& world) { render_impl(world, nullptr); }
+    void render(const Hittable& world) { render_impl(world, nullptr); }
 
-    void render(const hittable& world, const hittable& lights) { render_impl(world, &lights); }
+    void render(const Hittable& world, const Hittable& lights) { render_impl(world, &lights); }
 
 private:
     static constexpr int ROULETTE_MIN_BOUNCES = 3; // Bounces before Russian roulette kicks in
@@ -85,7 +85,7 @@ private:
     vec3f defocus_disk_v; // Defocus disk vertical radius
     std::vector<color> framebuffer;
 
-    void render_impl(const hittable& world, const hittable* lights)
+    void render_impl(const Hittable& world, const Hittable* lights)
     {
         initialize();
         // Fresh sampling noise each run; each row reseeds from it (see the loop below)
@@ -124,14 +124,14 @@ private:
 
     // Defined in camera_guides.cpp: clean up the framebuffer with the denoiser, using the
     // surface colors and normals the camera sees as guides
-    void denoise_framebuffer(const hittable& world);
-    void render_guides(const hittable& world, std::vector<color>& albedo,
+    void denoise_framebuffer(const Hittable& world);
+    void render_guides(const Hittable& world, std::vector<color>& albedo,
                        std::vector<color>& normal) const;
 
     // Prints the settings the render will actually use, after --width / --spp overrides
     void report_settings(bool sampling_lights) const
     {
-        const render_settings& overrides = global_render_settings();
+        const RenderSettings& overrides  = global_render_settings();
         auto vec                         = [](const vec3f& v)
         {
             std::ostringstream out;
@@ -230,7 +230,7 @@ private:
     }
 
     // Average of all samples for pixel (i, j)
-    color sample_pixel(int i, int j, const hittable& world, const hittable* lights) const
+    color sample_pixel(int i, int j, const Hittable& world, const Hittable* lights) const
     {
         color pixel_color(0, 0, 0);
         for (int stratum_j = 0; stratum_j < strata_per_side; ++stratum_j)
@@ -251,23 +251,23 @@ private:
     }
 
     // Camera ray through a uniformly random point in the pixel
-    ray get_ray(int i, int j) const { return make_ray(i, j, sample_squared()); }
+    Ray get_ray(int i, int j) const { return make_ray(i, j, sample_squared()); }
 
     // Camera ray through a random point in sub-pixel cell (stratum_i, stratum_j)
-    ray get_ray(int i, int j, int stratum_i, int stratum_j) const
+    Ray get_ray(int i, int j, int stratum_i, int stratum_j) const
     {
         return make_ray(i, j, sample_square_stratified(stratum_i, stratum_j));
     }
 
     // Ray from a point on the defocus disk through pixel (i, j), shifted by `offset` pixels
-    ray make_ray(int i, int j, const vec3f& offset) const
+    Ray make_ray(int i, int j, const vec3f& offset) const
     {
         auto pixel_sample =
             pixel00_location + (i + offset.x()) * pixel_delta_u + (j + offset.y()) * pixel_delta_v;
         auto ray_origin    = (defocus_angle <= 0) ? camera_center : defocus_disk_sample();
         auto ray_direction = pixel_sample - ray_origin;
         auto ray_time      = random_float();
-        return ray(ray_origin, ray_direction, ray_time);
+        return Ray(ray_origin, ray_direction, ray_time);
     }
 
     vec3f sample_squared() const
@@ -306,7 +306,7 @@ private:
      *      Emission found at the next hit is scaled by `emission_weight` (that direction's
      *      MIS weight), so lights aren't counted twice.
      */
-    color ray_color(const ray& incoming, int depth, const hittable& world, const hittable* lights,
+    color ray_color(const Ray& incoming, int depth, const Hittable& world, const Hittable* lights,
                     float emission_weight = 1.0f) const
     {
         if (depth <= 0)
@@ -314,13 +314,13 @@ private:
             return color(0, 0, 0);
         }
 
-        hit_record record;
-        if (!world.hit(incoming, interval(0.001f, INF), record))
+        HitRecord record;
+        if (!world.hit(incoming, Interval(0.001f, INF), record))
         {
             return sky ? sky->value(incoming.direction()) : background;
         }
 
-        scatter_record scattering;
+        ScatterRecord scattering;
         color emission = emission_weight * record.surface_material->emitted(
                                                incoming, record, record.u, record.v, record.point);
         if (!record.surface_material->scatter(incoming, record, scattering))
@@ -339,20 +339,20 @@ private:
                                   ray_color(scattering.specular_ray, depth - 1, world, lights);
         }
 
-        const pdf& material_pdf = *scattering.direction_pdf;
+        const Pdf& material_pdf = *scattering.direction_pdf;
         color direct_light(0, 0, 0);
 
         // 1. Light sampling with a shadow ray
         if (lights)
         {
-            ray to_light(record.point, lights->random(record.point), incoming.time());
+            Ray to_light(record.point, lights->random(record.point), incoming.time());
             float light_density = lights->pdf_value(record.point, to_light.direction());
             float scattering_density =
                 light_density > 0.0f
                     ? record.surface_material->scattering_pdf(incoming, record, to_light)
                     : 0.0f;
 
-            hit_record light_record;
+            HitRecord light_record;
             if (scattering_density > 0.0f &&
                 shadow_ray_reaches_light(to_light, world, *lights, light_record))
             {
@@ -370,7 +370,7 @@ private:
             return emission + direct_light;
         }
 
-        ray scattered(record.point, material_pdf.generate(), incoming.time());
+        Ray scattered(record.point, material_pdf.generate(), incoming.time());
         float sample_density = material_pdf.value(scattered.direction());
 
         // A zero (or NaN) density carries no usable energy; dividing would give inf/NaN
@@ -403,18 +403,18 @@ private:
      * inside a glowing lamp glass. The light comes from whatever the ray hits first in the world
      * (the glass), so that needs the full closest-hit search.
      */
-    static bool shadow_ray_reaches_light(const ray& to_light, const hittable& world,
-                                         const hittable& lights, hit_record& light_record)
+    static bool shadow_ray_reaches_light(const Ray& to_light, const Hittable& world,
+                                         const Hittable& lights, HitRecord& light_record)
     {
-        if (!lights.hit(to_light, interval(0.001f, INF), light_record))
+        if (!lights.hit(to_light, Interval(0.001f, INF), light_record))
         {
             return false;
         }
         if (!light_record.surface_material)
         {
-            return world.hit(to_light, interval(0.001f, INF), light_record);
+            return world.hit(to_light, Interval(0.001f, INF), light_record);
         }
-        return !world.occluded(to_light, interval(0.001f, light_record.t * 0.9999f));
+        return !world.occluded(to_light, Interval(0.001f, light_record.t * 0.9999f));
     }
 
     // Russian roulette: after a few bounces, end the path with probability 1 - p and boost

@@ -20,20 +20,20 @@ namespace rt
  * film. The film reflects light that interferes with the light reflected from beneath it, and
  * the colors that survive depend on the viewing angle.
  */
-class iridescent : public material
+class Iridescent : public Material
 {
 public:
     // thickness_nm is the film's thickness in nanometers (a few hundred), film_index its
     // refractive index, and coat_reflectance how strongly it reflects when viewed head on
-    iridescent(const color& base_albedo, float thickness_nm = 480.0f, float film_index = 1.4f,
+    Iridescent(const color& base_albedo, float thickness_nm = 480.0f, float film_index = 1.4f,
                float coat_reflectance = 0.3f)
         : base_albedo(base_albedo), thickness_nm(thickness_nm), film_index(film_index),
           coat_reflectance(coat_reflectance)
     {
     }
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         const vec3f unit_direction = unit_vector(incoming.direction());
         const float cosine         = std::fmax(0.0f, dot(-unit_direction, record.normal));
@@ -57,19 +57,19 @@ public:
             scattering.direction_pdf = nullptr;
             scattering.is_specular   = true;
             scattering.specular_ray =
-                ray(record.point, reflect(unit_direction, record.normal), incoming.time());
+                Ray(record.point, reflect(unit_direction, record.normal), incoming.time());
             return true;
         }
 
         scattering.attenuation   = base_albedo;
-        scattering.cosine        = cosine_pdf(record.normal);
+        scattering.cosine        = CosinePdf(record.normal);
         scattering.direction_pdf = &scattering.cosine;
         scattering.is_specular   = false;
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         const float projection = dot(record.normal, scattered.direction());
         return projection <= 0.0f ? 0.0f : projection / (scattered.direction().length() * PI);

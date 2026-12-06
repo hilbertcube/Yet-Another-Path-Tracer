@@ -17,7 +17,7 @@ namespace scripting
  * in its own BVH. `tilt_x` turns it about x first (for models stored Z-up), then `turn_y` turns
  * it about the vertical axis to face the camera.
  */
-inline rt::shared_ptr<rt::hittable> place_model(rt::hittable_list& mesh, float height,
+inline rt::shared_ptr<rt::Hittable> place_model(rt::HittableList& mesh, float height,
                                                 const rt::point3f& base_center, float turn_y,
                                                 float tilt_x)
 {
@@ -30,7 +30,7 @@ inline rt::shared_ptr<rt::hittable> place_model(rt::hittable_list& mesh, float h
         rt::rotate_mesh(mesh, 1, turn_y);
     }
     rt::place_mesh(mesh, height, base_center);
-    return rt::make_shared<rt::bvh_node>(mesh.objects, 0, mesh.objects.size());
+    return rt::make_shared<rt::BvhNode>(mesh.objects, 0, mesh.objects.size());
 }
 
 } // namespace scripting

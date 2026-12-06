@@ -1,7 +1,7 @@
 /**
  * @file isotropic.h
  * @brief Isotropic phase function for participating media: scatters uniformly in every direction
- *        with a textured albedo. Used as the material of a constant_medium.
+ *        with a textured albedo. Used as the material of a ConstantMedium.
  */
 
 #pragma once
@@ -11,15 +11,15 @@
 namespace rt
 {
 
-class isotropic : public material
+class Isotropic : public Material
 {
 public:
-    isotropic(const color& albedo) : albedo_texture(make_shared<solid_color>(albedo)) {}
+    Isotropic(const color& albedo) : albedo_texture(make_shared<SolidColor>(albedo)) {}
 
-    isotropic(shared_ptr<texture> albedo_texture) : albedo_texture(albedo_texture) {}
+    Isotropic(shared_ptr<Texture> albedo_texture) : albedo_texture(albedo_texture) {}
 
-    bool scatter(const ray& incoming, const hit_record& record,
-                 scatter_record& scattering) const override
+    bool scatter(const Ray& incoming, const HitRecord& record,
+                 ScatterRecord& scattering) const override
     {
         scattering.attenuation   = albedo_texture->value(record.u, record.v, record.point);
         scattering.direction_pdf = &scattering.sphere;
@@ -27,8 +27,8 @@ public:
         return true;
     }
 
-    float scattering_pdf(const ray& incoming, const hit_record& record,
-                         const ray& scattered) const override
+    float scattering_pdf(const Ray& incoming, const HitRecord& record,
+                         const Ray& scattered) const override
     {
         return 1.0f / (4.0f * PI);
     }
@@ -36,7 +36,7 @@ public:
     bool needs_uv() const override { return albedo_texture->needs_uv(); }
 
 private:
-    shared_ptr<texture> albedo_texture;
+    shared_ptr<Texture> albedo_texture;
 };
 
 } // namespace rt
